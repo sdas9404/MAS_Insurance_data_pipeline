@@ -79,7 +79,7 @@ def update(state, row, dt, ds, thresholds):
 
 def schema_for(rows):
     # Types are explicit and remain stable for all-null columns.
-    string_columns = {'run_id','vehicle_id','persona','route_group_id','road_class','lane_id','edge_id','column','event_type'}
+    string_columns = {'run_id','vehicle_id','driver_id','route_group_id','road_class','lane_id','edge_id','column','event_type'}
     bool_columns = {'short_trip_under_60s','short_trip_under_1km','completed'}
     fields = []
     for name in rows[0]:
@@ -126,7 +126,7 @@ def enrich(source, output, network=ROOT/'network/london_filtered.net.xml'):
         for batch in pq.ParquetFile(file).iter_batches(batch_size=10000):
             for row in batch.to_pylist():
                 key = (run,row['vehicle_id'])
-                if key not in expected or row['persona'] != expected[key]['persona']:
+                if key not in expected or row['driver_id'] != expected[key]['driver_id']:
                     raise ValueError('Unknown or inconsistent driver')
                 dt, ds = interval(previous.get(key),row,steps[run])
                 update(stats[key],row,dt,ds,thresholds)
@@ -151,7 +151,7 @@ def enrich(source, output, network=ROOT/'network/london_filtered.net.xml'):
     features = []
     for trip in trips:
         key = (trip['run_id'],trip['vehicle_id']); s = stats[key]; p = expected[key]
-        row = {k:trip[k] for k in ['run_id','vehicle_id','persona','completed']}
+        row = {k:trip[k] for k in ['run_id','vehicle_id','driver_id','completed']}
         row.update(route_group_id=route_group(p.get('route_edges'),p.get('route_id')),sample_count=int(s['sample_count']),observed_time_s=s['observed_interval_s'],observed_distance_km=s['observed_distance_m']/1000,
                    distance_coverage_fraction=ratio(s['observed_distance_m'],trip.get('route_distance_m') or 0),time_coverage_fraction=ratio(s['observed_interval_s'],trip.get('duration_s') or 0),
                    short_trip_under_60s=trip['duration_s']<60 if trip['duration_s'] is not None else None,short_trip_under_1km=trip['route_distance_m']<1000 if trip['route_distance_m'] is not None else None)
@@ -174,21 +174,21 @@ def enrich(source, output, network=ROOT/'network/london_filtered.net.xml'):
         features.append(row)
     if len(features) != len(expected) or len({(r['run_id'],r['vehicle_id']) for r in features}) != len(features):
         raise ValueError('Trip join is not one-to-one')
-    context_rows = [dict(run_id=run,vehicle_id=vid,persona=expected[(run,vid)]['persona'],road_class=kind,sample_count=int(c['sample_count']),observed_time_s=c['observed_time_s'],observed_distance_km=c['observed_distance_m']/1000) for (run,vid,kind),c in sorted(contexts.items())]
+    context_rows = [dict(run_id=run,vehicle_id=vid,driver_id=expected[(run,vid)]['driver_id'],road_class=kind,sample_count=int(c['sample_count']),observed_time_s=c['observed_time_s'],observed_distance_km=c['observed_distance_m']/1000) for (run,vid,kind),c in sorted(contexts.items())]
     missing_rows = [dict(run_id=run,column=column,rows=int(c['rows']),null_count=int(c['null_count']),null_fraction=ratio(c['null_count'],c['rows'])) for (run,column),c in sorted(missing.items())]
     sensitivity_rows = [dict(column=measure,threshold_s=threshold,observable_time_s=c['observable_time_s'],below_threshold_time_s=c['below_threshold_time_s'],below_threshold_fraction=ratio(c['below_threshold_time_s'],c['observable_time_s'])) for (measure,threshold),c in sorted(sensitivity.items())]
-    persona_rows = []
-    for persona in sorted({r['persona'] for r in features}):
-        group = [r for r in features if r['persona']==persona]
+    driver_rows = []
+    for driver in sorted({r['driver_id'] for r in features}):
+        group = [r for r in features if r['driver_id']==driver]
         kilometers = sum(r['observed_distance_km'] for r in group)
-        row = dict(persona=persona,trip_count=len(group),observed_distance_km=kilometers,observed_time_s=sum(r['observed_time_s'] for r in group))
+        row = dict(driver_id=driver,trip_count=len(group),observed_distance_km=kilometers,observed_time_s=sum(r['observed_time_s'] for r in group))
         for field in ['headway_observable_s','short_headway_sample_s','closing_ttc_observable_s','low_ttc_sample_s','network_ratio_observable_s','network_exceedance_sample_s']:
             row[field] = sum(r[field] for r in group)
         for numerator,denominator,label in [('short_headway_sample_s','headway_observable_s','short_headway_observable_fraction'),('low_ttc_sample_s','closing_ttc_observable_s','low_ttc_closing_fraction'),('network_exceedance_sample_s','network_ratio_observable_s','network_exceedance_observable_fraction')]:
             row[label] = ratio(row[numerator],row[denominator])
-        persona_rows.append(row)
+        driver_rows.append(row)
     output.mkdir(parents=True)
-    tables = {'trip_research_features':features,'road_context_exposure':context_rows,'telemetry_missingness':missing_rows,'threshold_sensitivity':sensitivity_rows,'persona_exposure_summary':persona_rows}
+    tables = {'trip_research_features':features,'road_context_exposure':context_rows,'telemetry_missingness':missing_rows,'threshold_sensitivity':sensitivity_rows,'driver_exposure_summary':driver_rows}
     dictionaries = {}
     for name,rows in tables.items():
         table = write(output/(name+'.parquet'),rows)

@@ -1,0 +1,11 @@
+feature,importance
+speed_mps_max,0.19845210479915967
+braking_mps2_mean,0.14108099043936234
+positive_accel_mps2_mean,0.134698582146195
+p95_speed_mps,0.1136949664278482
+speed_mps_mean,0.10502278240131431
+abs_jerk_mps3_mean,0.0893494064215275
+median_speed_mps,0.07295423760269382
+sd_speed_mps_mean,0.060925944290962424
+sd_abs_jerk_mps3_mean,0.04535207291224528
+sd_braking_mps2_mean,0.03846891255869134

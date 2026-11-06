@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-03T18:43:54.585240-05:00 by Eclipse SUMO sumo 1.28.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/Users/sdas/MAS_Insurance_data_pipeline/network/london_filtered.net.xml"/>
+        <route-files value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/scenario.rou.xml,/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/background_low.rou.xml"/>
+        <additional-files value="/Users/sdas/MAS_Insurance_data_pipeline/network/london.poly.xml"/>
+    </input>
+
+    <output>
+        <precision value="10"/>
+        <tripinfo-output value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/tripinfo.xml"/>
+        <tripinfo-output.write-unfinished value="true"/>
+        <lanechange-output value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/lanechanges.xml"/>
+        <collision-output value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/collisions.xml"/>
+        <statistic-output value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/statistics.xml"/>
+    </output>
+
+    <time>
+        <step-length value="0.5"/>
+    </time>
+
+    <processing>
+        <step-method.ballistic value="true"/>
+        <collision.action value="warn"/>
+        <collision.check-junctions value="true"/>
+    </processing>
+
+    <report>
+        <xml-validation value="always"/>
+        <log value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/sumo.log"/>
+        <error-log value="/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/warnings.log"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="49425"/>
+    </traci_server>
+
+    <random_number>
+        <seed value="1753259845"/>
+    </random_number>
+
+</sumoConfiguration>
+-->
+
+<collisions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/collision_file.xsd">
+    <collision time="9176.500" type="junction" lane=":291657664_4_0" pos="6.8621025651" collider="D128_T09" victim="bg_000506" colliderType="driver_D128" victimType="DEFAULT_VEHTYPE" colliderSpeed="3.7625683943" victimSpeed="7.7245457730" colliderFront="2667.4782641022,1188.6084558058" colliderBack="2669.2282641022,1183.9244280280" victimFront="2666.4873815798,1187.2354344422" victimBack="2669.5134970628,1190.9990975326"/>
+</collisions>

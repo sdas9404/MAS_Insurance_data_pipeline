@@ -1,0 +1,42 @@
+{
+  "arguments": {
+    "runs": 1,
+    "start_index": 0,
+    "seed": 1001,
+    "step_length": 0.5,
+    "max_time": 28800.0,
+    "driver_routes": "/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/drivers_3000.rou.xml",
+    "background_routes": "/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/background_low.rou.xml",
+    "sumo": "/Library/Frameworks/EclipseSUMO.framework/Versions/1.28.0/EclipseSUMO/bin/sumo",
+    "config": "/Users/sdas/MAS_Insurance_data_pipeline/config/driver_profiles.yaml",
+    "output": "data/experiments/low_density_1run_full",
+    "network_speed_status": "unverified",
+    "speed_limit_evidence": null,
+    "population": "/Users/sdas/MAS_Insurance_data_pipeline/data/population/drivers_300.csv",
+    "acceleration": 3.0,
+    "braking": -4.5,
+    "network_speed_ratio": 1.05,
+    "headway_s": 1.0,
+    "ttc_s": 1.5,
+    "minimum_episode_s": 1.0
+  },
+  "input_hashes": {
+    "network/london_filtered.net.xml": "8f3f431eb329fd7bdcf7cf0d644ab2670e9ffd07d387639a6d7e97039a33253c",
+    "/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/drivers_3000.rou.xml": "c3a73470938caa7af6fe8697da6e78e5c03aa2aa038aebc8c360be078d054db0",
+    "/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/background_low.rou.xml": "24cdccb4814108c900d9923209d9f92afa506336a4ca23cc3b0f0a8e8260bca7",
+    "london.sumocfg": "11066864cb4073dcdf0eca2c21fb82f5cb361eb672aafd07c1c06dc63b0da06b"
+  },
+  "population_sha256": "d02b378feda0d2057f9059ef406692d877f72feffd664fdbcf5b003297c0cb41",
+  "sumo_home": "/Library/Frameworks/EclipseSUMO.framework/Versions/1.28.0/EclipseSUMO/share/sumo",
+  "installed_schema_sha256": "40707fc63b541d3d4784f65b47ca6e323148c072ed061930bf3a0f8a6eee8d38",
+  "parameter_validation": "installed XSD + SUMO --xml-validation always + departure TraCI getter comparison",
+  "ssm": "Not enabled; longitudinal TTC is not SSM TTC/DRAC/PET",
+  "thresholds": {
+    "acceleration": 3.0,
+    "braking": -4.5,
+    "network_speed_ratio": 1.05,
+    "headway_s": 1.0,
+    "ttc_s": 1.5,
+    "minimum_episode_s": 1.0
+  }
+}

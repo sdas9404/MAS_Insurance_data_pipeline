@@ -1,0 +1,33 @@
+***Starting server on port 49425 ***
+Loading net-file from '/Users/sdas/MAS_Insurance_data_pipeline/network/london_filtered.net.xml' ... done (129ms).
+Loading additional-files from '/Users/sdas/MAS_Insurance_data_pipeline/network/london.poly.xml' ... done (392ms).
+Loading route-files incrementally from '/Users/sdas/MAS_Insurance_data_pipeline/data/experiments/low_density_1run_full/raw/run_0001/scenario.rou.xml'
+Loading route-files incrementally from '/Users/sdas/MAS_Insurance_data_pipeline/routes/low_density/background_low.rou.xml'
+Loading done.
+Simulation version 1.28.0 started with time: 0.000.
+Warning: Vehicle 'D103_T01' performs emergency braking on lane '-27785521#5_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=503.000.
+Warning: Vehicle 'D195_T02' performs emergency braking on lane '466816938#1_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=1878.500.
+Warning: Vehicle 'bg_000200' performs emergency braking on lane '-505185522#5_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=3850.500.
+Warning: Vehicle 'D197_T04' performs emergency braking on lane '491137442#0_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=4030.500.
+Warning: Vehicle 'D021_T05' performs emergency braking on lane '-467229932#2_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=4552.500.
+Warning: Vehicle 'D165_T05' performs emergency braking on lane '126668345#11_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=5159.500.
+Warning: Vehicle 'D240_T05' performs emergency braking on lane '-505272589#2_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=5260.500.
+Warning: Vehicle 'D069_T07' performs emergency braking on lane '481134811#0_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=6796.000.
+Warning: Vehicle 'D128_T09' performs emergency braking on lane ':291657664_4_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=9176.000.
+Warning: Vehicle 'D128_T09'; junction collision with vehicle 'bg_000506', lane=':291657664_4_0', gap=-1.0000000000, time=9176.500, stage=move.
+Warning: Vehicle 'D138_T09' performs emergency braking on lane ':291657664_1_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=9229.000.
+Warning: Vehicle 'D102_T10' performs emergency braking on lane '-27785521#8_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=10206.000.
+Warning: Vehicle 'D248_T10' performs emergency braking on lane '24237414#8_0' with decel=9.0000000000, wished=4.5000000000, severity=1.0002222222, time=10701.500.
+Simulation ended at time: 15778.000.
+Reason: TraCI requested termination.
+Performance:
+ Duration: 286.667s
+ TraCI-Duration: 276.513s
+ Real time factor: 55.0395
+ UPS: 11897.197794
+Vehicles:
+ Inserted: 3600
+ Running: 0
+ Waiting: 0
+ Teleports: 0 (Collisions: 1)
+ Emergency Braking: 12

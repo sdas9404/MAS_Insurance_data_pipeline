@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "runs": [
+    {
+      "run_id": "run_0001",
+      "trip_rows": 3000,
+      "telemetry_steps": 2834301,
+      "jerk_values_checked": 2831301,
+      "events": 26555,
+      "aggregated_rows": 3000,
+      "engineered_rows": 3000,
+      "engineered_columns": 172,
+      "nonfinite_values": 0
+    }
+  ],
+  "drivers": 300,
+  "checks": [
+    "3000 trips per run, 10 per driver",
+    "unique vehicle ids per run",
+    "telemetry keys unique and joined to trips",
+    "consecutive-step jerk recomputed",
+    "observed parameters equal expected",
+    "event counts equal trip summary counts",
+    "aggregated rows and sample counts consistent",
+    "engineered table finite",
+    "driver parameters identical across runs"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "n_drivers": 300,
+  "n_high": 150,
+  "n_low": 150,
+  "label_median_composite": 0.5125,
+  "features": [
+    "speed_mps_mean",
+    "median_speed_mps",
+    "p95_speed_mps",
+    "speed_mps_max",
+    "accel_mps2_mean",
+    "accel_mps2_max",
+    "positive_accel_mps2_mean",
+    "braking_mps2_mean",
+    "jerk_mps3_mean",
+    "abs_jerk_mps3_mean",
+    "time_headway_s_mean",
+    "relative_speed_mps_mean",
+    "lane_changes_per_km"
+  ],
+  "cv": {
+    "n_splits": 5,
+    "n_repeats": 10,
+    "seed": 42
+  }
+}
