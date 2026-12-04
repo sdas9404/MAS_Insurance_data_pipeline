@@ -1,0 +1,16 @@
+{
+  "reference": "driver_kgrid / random_forest",
+  "fold_mean_accuracy": 0.6887,
+  "fold_sd_points": 5.29,
+  "sampling_se_points": 2.67,
+  "sampling_95_interval_wilson": [
+    0.6342,
+    0.7384
+  ],
+  "highest_mean_of_16_cells": [
+    "driver_kgrid",
+    "random_forest"
+  ],
+  "reference_is_highest": true,
+  "note": "Sampling interval treats the 300 drivers as independent. It does not cover the choice among 16 cells."
+}

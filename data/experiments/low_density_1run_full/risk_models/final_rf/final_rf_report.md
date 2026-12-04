@@ -1,5 +1,7 @@
 # Selected model: random forest, driver risk classification
 
+**Status:** companion to the main report, [../risk_model_report.md](../risk_model_report.md). This file holds the out-of-fold classification and demographic breakdown for the reference model.
+
 Script: `src/risk_models/final_random_forest.py`
 Model: random forest on driver behaviour features, driver level, number of features tuned in {8, 10, 13, 17}.
 Nested-CV accuracy: **68.9%** (reproduced at 68.87%; 25 outer folds, ± 5.3 points SD).
@@ -13,7 +15,7 @@ Demographics were used only to describe the results. They were not model inputs.
 | Random forest (out-of-fold, 300 drivers) | 161 | 139 |
 | Composite label (median split) | 150 | 150 |
 
-The forest agrees with the composite label for 70.3% of drivers.
+The averaged out-of-fold predictions agree with the composite label for 70.3% of drivers. This is a per-driver summary, not the model's accuracy. The accuracy is 68.9% (fold mean, nested CV); see [../risk_model_report.md](../risk_model_report.md), section 6.3.
 
 ## By demographics
 
@@ -57,7 +59,7 @@ Age by gender:
 - **The demographic differences come from the simulator.** The configuration gives younger drivers, male drivers and newer licence holders different driving parameters, so their behaviour differs by design. These results show what the simulator was set up to produce. They are not evidence about real drivers, and they should not be used for pricing.
 - **Some groups are small.** Young drivers number 37, older 58, and licence stages G1 and G2 20 and 23. Shares in those groups move by several points with a single driver.
 - **The model's age pattern differs from the label's.** The forest flags 68% of young drivers as high risk, against 57% under the composite label. For older drivers it flags 41%, against 50% under the label.
-- **Tuning and final fit.** The final forest, fitted on all drivers, selected 10 features with depth 3. Its features differ slightly from those chosen fold by fold. Its in-sample agreement with the composite label is 75%, which is optimistic.
+- **Tuning and final fit.** The final forest, fitted on all drivers, selected 10 features with depth 3. Its ten features are the ten most often selected across the 25 folds (main report, section 6.2). Its in-sample agreement with the composite label is 75%, which is optimistic.
 - **The earlier caveats still apply.** The label is noisy (split-half agreement 60%), the features share measurements with the label, and the 68.9% is optimistically biased.
 
 ## Files

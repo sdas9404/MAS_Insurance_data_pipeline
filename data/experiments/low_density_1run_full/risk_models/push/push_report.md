@@ -3,6 +3,8 @@
 Script: `src/risk_models/push_accuracy_models.py`
 Data: 300 drivers, 3,000 trips (low_density_1run_full). Label: median split of the four-family composite (150 high / 150 low), as in `risk_model_report.md`.
 
+**Status:** comparison run. The reference model is the 68.9% random forest, described in [../risk_model_report.md](../risk_model_report.md). The other rows are kept for comparison. The distance table in `accuracy_by_distance.csv` is for the logistic regression, not the reference model.
+
 ## Label reliability (read this first)
 
 | Check | Result |
@@ -36,7 +38,7 @@ Selected in 24–25 of 25 folds for every model: `speed_mps_mean`, `median_speed
 
 ## Caveats
 
-- **Accuracy is above the label's own reliability.** The full label is estimated to have reliability of about 0.35, and its halves agree 60% of the time. A model that scores 68% against it is doing better than the label's noise would normally allow. The most likely explanation is that the features and the label come from the same trip events, so some of the score reflects the label's construction rather than an independent prediction of risk. The earlier ablation showed the overlap matters; removing kinematic and speed features reduced accuracy to about 61–68%.
+- **Accuracy is above the label's split-half reliability.** The full label is estimated to have reliability of about 0.35, and its halves agree 60% of the time. The most likely explanation is that the features and the label come from the same trip events, so some of the score may reflect shared measurement rather than prediction of a separate outcome. No ablation without the kinematic and speed features has been saved, so this is untested.
 - **Selection bias.** The three models were chosen from the previous run by fold-mean ROC-AUC. Four variants were then compared on the same 300 drivers, so the best cell is optimistically biased. The gaps between variants are smaller than one SD (about ±4–6 points).
 - **No independent holdout.** Only one simulation run exists for this experiment, so these numbers cannot be checked on fresh drivers.
 - **SVM score.** SVM has no probability output, so its score is a sigmoid of the decision function. The ensemble averages that with the other models' probabilities.

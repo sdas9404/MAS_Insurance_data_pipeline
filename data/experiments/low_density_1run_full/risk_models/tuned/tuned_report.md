@@ -1,5 +1,7 @@
 # Tuned driver behaviour risk models (8 features)
 
+**Status:** earlier run with 8 fixed features, kept for comparison. The reference model is the 68.9% random forest, described in [../risk_model_report.md](../risk_model_report.md).
+
 Script: `src/risk_models/tuned_risk_models.py`
 Label and behaviour pool: as in `risk_model_report.md` (median split of the four-family composite, 150 high / 150 low, 300 drivers).
 

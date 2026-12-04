@@ -1,0 +1,4 @@
+comparison,mean_difference_points,sd_of_difference_points,folds_reference_higher,folds_tied,folds_reference_lower,folds,paired_t_p_optimistic
+random_forest minus logistic_regression,1.0,3.44,13,7,5,25,0.159
+random_forest minus svm_rbf,1.07,2.4,11,9,5,25,0.036
+random_forest minus ensemble,0.27,2.49,9,8,8,25,0.597
