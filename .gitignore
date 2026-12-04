@@ -10,7 +10,7 @@ logs/
 
 .env
 
-# Generated handoff bundles stay local; recreate them with package_handoff.py.
+# Generated handoff bundles stay local.
 /PhD_SUMO_Handoff/
 /PhD_SUMO_Handoff*.zip
 /PhD_SUMO_Handoff*.zip.sha256

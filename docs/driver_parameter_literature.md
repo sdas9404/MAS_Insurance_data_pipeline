@@ -107,7 +107,7 @@ Superseded runs (the one-hour pilots, `pilot_v2_12runs`, `medium_density_5runs`,
 - Each driver now makes 10 trips (3,000 per run), with random origins and destinations at least 1 km apart (`src/simulation/build_traffic.py`). Background density levels (medium 600/h, low 200/h) are judgment; no density definition exists for this network.
 - Hard braking (deceleration of 4.5 m/s² or more) occurs in almost every trip, because 4.5 is also every driver's configured decel. It separates drivers poorly as a raw count.
 - Collisions are rare at low density (1 in 3,000 trips). Too few to use as a classification target.
-- Handoff packaging (`src/processing/package_handoff.py`) still describes the 12-persona design. It is not rewritten. Its tests that depend on the old design are skipped.
+- The handoff packager (`src/processing/package_handoff.py`) described the earlier 12-persona design. It has been removed, along with its tests.
 
 ## 10. Sources
 
