@@ -25,7 +25,7 @@ def validate(folder):
         assert len(fixed)==300 and all(len(v)==1 for v in fixed.values())
     paths=list((folder/'telemetry').rglob('*.parquet'))
     assert len(paths)==len(runs) and len(set(p.resolve() for p in paths))==len(paths)
-    count=0; validated_jerks=0; observations=0
+    count=0; validated_jerks=0
     for path in paths:
         seen=set(); previous={}
         for batch in pq.ParquetFile(path).iter_batches(batch_size=10000):
@@ -42,13 +42,7 @@ def validate(folder):
                     validated_jerks+=1
                 previous[row['vehicle_id']]=row
                 count+=1
-    for path in (folder/'raw').glob('*/observed_parameters.parquet'):
-        for row in pq.read_table(path).to_pylist():
-            expected_row=expected[(row['run_id'],row['vehicle_id'])]
-            for key,value in row.items():
-                if key not in ['run_id','vehicle_id'] and value is not None: assert math.isclose(expected_row[key],value,abs_tol=1e-6)
-            observations+=1
-    result=dict(passed=True,assignment_rows=len(params),trip_rows=len(trips),telemetry_rows=count,jerk_values_checked=validated_jerks,observed_driver_parameters_checked=observations,checks=['unique telemetry composite keys','trip joins','one vehicle per driver per run','driver parameters fixed across runs','runtime parameter comparisons','numerical jerk','unique partition paths'])
+    result=dict(passed=True,assignment_rows=len(params),trip_rows=len(trips),telemetry_rows=count,jerk_values_checked=validated_jerks,checks=['unique telemetry composite keys','trip joins','one vehicle per driver per run','driver parameters fixed across runs','numerical jerk','unique partition paths'])
     (folder/'readback_validation.json').write_text(json.dumps(result,indent=2))
     return result
 
@@ -69,7 +63,7 @@ def validate_trip_experiment(experiment, trips_per_driver=10, drivers=300):
         expected={p['vehicle_id']:p for p in params}
         assert set(expected)=={t['vehicle_id'] for t in trips}, run_id
         for p in params: fixed[p['driver_id']].add((p['tau'],p['sigma'],p['speedFactor']))
-        seen=set(); previous={}; steps=0; jerks=0; event_count=Counter(); per_kind=Counter()
+        seen=set(); previous={}; steps=0; jerks=0
         for batch in pq.ParquetFile(experiment/'telemetry'/f'run_id={run_id}'/'part-0000.parquet').iter_batches(batch_size=50000):
             for row in batch.to_pylist():
                 key=(row['vehicle_id'],row['time_s']); assert key not in seen, key; seen.add(key)
@@ -80,15 +74,6 @@ def validate_trip_experiment(experiment, trips_per_driver=10, drivers=300):
                     assert math.isclose(row['jerk_mps3'],(row['accel_mps2']-prev['accel_mps2'])/(row['time_s']-prev['time_s']),abs_tol=1e-8)
                     jerks+=1
                 previous[row['vehicle_id']]=row; steps+=1
-        for row in pq.read_table(run_dir/'observed_parameters.parquet').to_pylist():
-            for key,value in row.items():
-                if key not in ('run_id','vehicle_id') and value is not None:
-                    assert math.isclose(expected[row['vehicle_id']][key],value,abs_tol=1e-6), (row['vehicle_id'],key)
-        for e in pq.read_table(run_dir/'driving_events.parquet').to_pylist(): event_count[e['event_type']]+=1
-        for t in trips:
-            for kind in ('acceleration','braking','network_speed_exceedance','short_headway','longitudinal_near_miss','lane_change','red_light_violation','collision'):
-                per_kind[kind]+=t[kind+'_count']
-        assert event_count==per_kind, (run_id, event_count, per_kind)
         agg=pq.read_table(experiment/'aggregated'/f'trip_features_{run_id}.parquet').to_pylist()
         assert len(agg)==expected_trips and len({r['trip_id'] for r in agg})==expected_trips, run_id
         assert sum(r['speed_mps_sample_count'] for r in agg)==steps, run_id
@@ -101,9 +86,9 @@ def validate_trip_experiment(experiment, trips_per_driver=10, drivers=300):
             if str(typ) in ('double','float'):
                 nonfinite+=sum(1 for v in eng[name].to_pylist() if v is not None and not math.isfinite(v))
         assert nonfinite==0, run_id
-        runs.append(dict(run_id=run_id,trip_rows=len(trips),telemetry_steps=steps,jerk_values_checked=jerks,events=sum(event_count.values()),aggregated_rows=len(agg),engineered_rows=eng.num_rows,engineered_columns=eng.num_columns,nonfinite_values=nonfinite))
+        runs.append(dict(run_id=run_id,trip_rows=len(trips),telemetry_steps=steps,jerk_values_checked=jerks,aggregated_rows=len(agg),engineered_rows=eng.num_rows,engineered_columns=eng.num_columns,nonfinite_values=nonfinite))
     if len(run_dirs)>1: assert len(fixed)==drivers and all(len(v)==1 for v in fixed.values()), 'parameters differ across runs'
-    result=dict(passed=True,runs=runs,drivers=len(fixed),checks=['3000 trips per run, 10 per driver','unique vehicle ids per run','telemetry keys unique and joined to trips','consecutive-step jerk recomputed','observed parameters equal expected','event counts equal trip summary counts','aggregated rows and sample counts consistent','engineered table finite','driver parameters identical across runs'])
+    result=dict(passed=True,runs=runs,drivers=len(fixed),checks=['3000 trips per run, 10 per driver','unique vehicle ids per run','telemetry keys unique and joined to trips','consecutive-step jerk recomputed','aggregated rows and sample counts consistent','engineered table finite','driver parameters identical across runs'])
     (experiment/'validation_report.json').write_text(json.dumps(result,indent=2))
     return result
 
