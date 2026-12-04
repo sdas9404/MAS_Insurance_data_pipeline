@@ -1,0 +1,60 @@
+{
+  "model": "random_forest",
+  "feature_view": "behaviour, driver level",
+  "nested_cv_accuracy_reproduced": 0.6886666666666666,
+  "nested_cv_accuracy_reported": 0.689,
+  "final_fit": {
+    "selected_k": 10,
+    "selected_features": [
+      "speed_mps_mean",
+      "median_speed_mps",
+      "p95_speed_mps",
+      "positive_accel_mps2_mean",
+      "braking_mps2_mean",
+      "abs_jerk_mps3_mean",
+      "speed_mps_max",
+      "sd_speed_mps_mean",
+      "sd_braking_mps2_mean",
+      "sd_abs_jerk_mps3_mean"
+    ],
+    "hyperparameters": {
+      "max_depth": 3,
+      "max_features": "sqrt",
+      "min_samples_leaf": 3
+    },
+    "inner_cv_accuracy": 0.7133333333333333,
+    "in_sample_agreement_with_composite": 0.75
+  },
+  "overall": {
+    "drivers": 300.0,
+    "rf_high": 161.0,
+    "rf_low": 139.0,
+    "composite_high": 150.0,
+    "composite_low": 150.0,
+    "agree_with_composite": 0.7033333333333334
+  },
+  "chi_square_tests_on_rf_predicted": [
+    {
+      "dimension": "age_group",
+      "chi2": 6.474164392424073,
+      "dof": 2,
+      "p_value": 0.03927833453517776,
+      "min_expected_count": 17.143333333333334
+    },
+    {
+      "dimension": "gender",
+      "chi2": 1.517407592659591,
+      "dof": 1,
+      "p_value": 0.21801222366471287,
+      "min_expected_count": 67.18333333333334
+    },
+    {
+      "dimension": "experience",
+      "chi2": 2.519178893128906,
+      "dof": 2,
+      "p_value": 0.2837705055436563,
+      "min_expected_count": 9.266666666666667
+    }
+  ],
+  "note": "Demographics are descriptive only and were not model inputs. risk_nature not used."
+}

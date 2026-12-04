@@ -1,0 +1,68 @@
+{
+  "name": "Driver behaviour risk model (main)",
+  "model_type": "RandomForestClassifier (scikit-learn), inside a pipeline of median imputation, standard scaling and SelectKBest",
+  "unit": "driver (one row per driver, features averaged or pooled across the driver's 10 trips)",
+  "label": {
+    "definition": "Composite of four exposure rates, each converted to a percentile rank and averaged. Drivers above the median composite are high risk (1), others low risk (0).",
+    "rates": [
+      "ttc_low_fraction",
+      "short_headway_fraction",
+      "harsh_kinematic_per_km",
+      "above_limit_fraction"
+    ],
+    "counts": {
+      "high": 150,
+      "low": 150
+    },
+    "limitation": "Behaviour proxy from simulated data. Not a crash or claims outcome."
+  },
+  "features_candidate_pool": [
+    "speed_mps_mean",
+    "median_speed_mps",
+    "p95_speed_mps",
+    "accel_mps2_mean",
+    "positive_accel_mps2_mean",
+    "braking_mps2_mean",
+    "jerk_mps3_mean",
+    "abs_jerk_mps3_mean",
+    "time_headway_s_mean",
+    "relative_speed_mps_mean",
+    "speed_mps_max",
+    "lane_changes_per_km",
+    "sd_speed_mps_mean",
+    "sd_braking_mps2_mean",
+    "sd_abs_jerk_mps3_mean",
+    "sd_time_headway_s_mean",
+    "sd_relative_speed_mps_mean"
+  ],
+  "features_selected_in_final_fit": [
+    "speed_mps_mean",
+    "median_speed_mps",
+    "p95_speed_mps",
+    "positive_accel_mps2_mean",
+    "braking_mps2_mean",
+    "abs_jerk_mps3_mean",
+    "speed_mps_max",
+    "sd_speed_mps_mean",
+    "sd_braking_mps2_mean",
+    "sd_abs_jerk_mps3_mean"
+  ],
+  "final_fit_hyperparameters": {
+    "max_depth": 3,
+    "max_features": "sqrt",
+    "min_samples_leaf": 3
+  },
+  "final_fit_selected_k": 10,
+  "accuracy": {
+    "nested_cv_accuracy": 0.689,
+    "nested_cv_sd": 0.053,
+    "nested_cv_roc_auc": 0.739,
+    "protocol": "Outer 5-fold CV repeated 5 times (25 folds). Inner 3-fold grid search on accuracy for k and forest settings inside each fold.",
+    "note": "The 68.9% estimates the tuning procedure. It is not a test score for the saved fit, which was trained on all 300 drivers."
+  },
+  "demographics": "Not used as model inputs. Used only to describe results.",
+  "risk_nature": "Not used.",
+  "training_data": "data/experiments/low_density_1run_full/engineered/trip_features_engineered_run_0001.parquet",
+  "random_state": 42,
+  "usage": "joblib.load(...).predict_proba(X)[:, 1] >= 0.5 means high risk. X needs the 17 candidate-pool columns, in the same units as the training data."
+}

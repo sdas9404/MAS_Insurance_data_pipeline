@@ -1,0 +1,39 @@
+[
+  {
+    "run_id": "run_0001",
+    "trips": 3000,
+    "aggregated_columns": 183,
+    "engineered_columns": 172,
+    "dropped_constant_columns": [
+      "completed",
+      "departed",
+      "teleported",
+      "teleport_count",
+      "is_background",
+      "event_lane_change_duration_s",
+      "event_red_signal_entry_observed_duration_s",
+      "event_sumo_collision_involvement_duration_s",
+      "distance_m_min",
+      "current_waiting_time_s_min",
+      "time_loss_s_min",
+      "positive_accel_mps2_min",
+      "braking_mps2_min",
+      "speed_excess_ratio_min",
+      "configured_decel",
+      "configured_minGap",
+      "configured_actionStepLength",
+      "configured_emergencyDecel",
+      "configured_startupDelay",
+      "configured_lcStrategic",
+      "configured_lcSpeedGain",
+      "configured_lcCooperative",
+      "configured_lcKeepRight",
+      "configured_lcAssertive",
+      "configured_lcOvertakeRight",
+      "configured_apparentDecel",
+      "configured_jmDriveAfterRedTime",
+      "configured_jmIgnoreFoeProb",
+      "configured_jmIgnoreFoeSpeed"
+    ]
+  }
+]

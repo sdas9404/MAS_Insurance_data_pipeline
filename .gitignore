@@ -18,3 +18,10 @@ logs/
 # Disposable pytest outputs and local maintenance helpers.
 /data/test_temp*/
 /pytest-cache-files-*/
+
+# macOS Finder metadata.
+.DS_Store
+
+# Per-step SUMO telemetry (about 236 MB per run) is over GitHub's 100 MB file limit.
+# Rebuild it with src/simulation/run_experiment.py rather than committing it.
+data/experiments/*/telemetry/

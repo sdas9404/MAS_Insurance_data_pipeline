@@ -1,0 +1,8 @@
+age_group,gender,high,low,All
+middle,F,45,55,100
+middle,M,67,38,105
+old,F,15,13,28
+old,M,9,21,30
+young,F,12,5,17
+young,M,13,7,20
+All,,161,139,300

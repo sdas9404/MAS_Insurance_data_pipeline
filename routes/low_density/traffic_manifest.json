@@ -1,0 +1,16 @@
+{
+  "driver_trips": 3000,
+  "drivers": 300,
+  "trips_per_driver": 10,
+  "driver_trip_period_s": 3.6,
+  "background_vehicles": 600,
+  "background_vehicles_per_hour": 200.0,
+  "background_density_level": "low",
+  "horizon_s": 10800,
+  "min_distance_m": 1000,
+  "seeds": {
+    "driver_trips": 2001,
+    "background": 2002
+  },
+  "network": "network/london_filtered.net.xml"
+}
