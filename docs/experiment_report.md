@@ -1,62 +1,109 @@
-# Executed experiment report
+# Experiment report: low-density run
 
-SUMO 1.28.0; seed 1001; step 0.5 s; cap 3600 s. Smoke inspected before twelve cyclic runs.
+Folder: `data/experiments/low_density_1run_full`. Method: [methodology.md](methodology.md). Interpretation: [data_interpretation.md](data_interpretation.md).
 
-| Experiment | Expected | Completed | Incomplete | Teleported vehicles | Collision records |
-|---|---:|---:|---:|---:|---:|
-| Smoke | 300 | 300 | 0 | 0 | 0 |
-| Twelve runs | 3600 | 3600 | 0 | 0 | 0 |
+## 1. Run settings
 
-All twelve runs inserted and completed 300 vehicles each; no truncation. All warning logs were empty. Smoke ended at 1636.5 s. The first failed smoke attempt is retained under data/experiments/smoke: it stopped because startupDelay runtime retrieval returned an empty string. The successful smoke is data/experiments/smoke_verified.
+| Setting | Value |
+|---|---|
+| Runs | 1 (`run_0001`), low background density only |
+| Base seed | 1001 |
+| Drivers | 300, with 10 trips each (3,000 trips) |
+| Scheduled departures | one every 3.6 s over 3 hours (six trips departed late; section 3) |
+| Background traffic | 200 vehicles per hour (600 in the run) |
+| Step length | 0.5 s |
+| Car following and lane changing | Krauss and LC2013 |
+| Simulation cap | 28,800 s. The run ended at 15,778 s. |
+| Collisions | action `warn`; junction checks on |
+| Network speed status | unverified |
+| Event thresholds | acceleration ≥ 3.0 m/s²; braking ≤ −4.5 m/s²; speed ratio > 1.05; headway < 1.0 s; closing TTC < 1.5 s; minimum episode 1.0 s |
+| SUMO | 1.28.0 |
+| Runtime | 288 s (macOS, arm64) |
 
-Eight pytest tests passed after the final export change (3.06 s). Full read-back validation checks assignment balance, every original vehicle under every persona, trip joins, runtime parameters, unique telemetry keys, numerical jerk and partition paths. See readback_validation.json.
+## 2. Validation
 
-## Actual exported row counts
+`validate_outputs.py` passed (`validation_report.json`, overall `passed: true`). It checked 3,000 trips, 10 per driver; unique vehicle IDs; telemetry keys unique and joined to trips; consecutive-step jerk recomputed; aggregated rows and sample counts consistent; engineered table finite (0 non-finite values); and driver parameters identical across runs. The test suite in `tests/` was not re-run for this report.
 
-- driver_parameters: 3,600
-- trip_summary: 3,600
-- driving_events: 27,889
-- simulation_runs: 12
-- telemetry: 1,671,909
+## 3. Trips
 
-Smoke row counts: 139,228 telemetry, 300 parameters, 300 trips, 2,040 events, one run.
+| Measure | Value |
+|---|---|
+| Trips completed | 3,000 of 3,000 |
+| Departure delay | Median 0.2 s; 99th percentile 2.6 s. Six trips departed at least 60 s late: five 2.2 to 3.3 h late (7,828 to 11,918 s) and one 38 min late (2,271 s). |
+| Teleports, incomplete trips, not departed | 0, 0, 0 |
+| Median trip duration | 267.5 s (range 70.0 to 4,807.5 s) |
+| Exposed distance (sampled) | 8,354 km (TripInfo route length 8,365 km) |
+| Exposed time (sampled) | 393.2 h |
+| Telemetry rows | 2,834,301 |
+| Background vehicles | 600 departed, 600 arrived |
 
-## Actual parameter values
+## 4. Driver parameters
 
-driver_parameters.parquet records every sampled individual value. raw/run_XXXX/observed_parameters.parquet records departure-time TraCI getters. Available getters matched all 3,600 drivers within 1e-6 absolute tolerance. The ranges below are actual sampled values across twelve runs; startupDelay was accepted by schema and SUMO but could not be independently read at runtime.
+Values across the 300 drivers (`data/population/driver_parameters.csv`):
 
-| Parameter | Actual minimum | Actual maximum |
-|---|---:|---:|
-| speedFactor | 0.820465443141 | 1.29989226273 |
-| accel | 1.30185329168 | 3.99764049959 |
-| decel | 3.40100959755 | 5.99738047651 |
-| tau | 0.60185608036 | 2.29899923276 |
-| minGap | 0.801969797323 | 4.49461093083 |
-| sigma | 0.0506593964442 | 0.996205527574 |
-| actionStepLength | 0.5 | 1.5 |
-| startupDelay | 0 | 1.99766656456 |
-| lcStrategic | 0.900161585693 | 2.194467752 |
-| lcSpeedGain | 0.300768937925 | 2.99896508883 |
-| lcCooperative | 0.202897455156 | 0.999981906025 |
-| lcKeepRight | 0.800018986126 | 1.19967560033 |
-| lcAssertive | 0.650971227189 | 1.99590380473 |
-| lcOvertakeRight | 0 | 0.149597634729 |
-| apparentDecel | 3.40100959755 | 5.99738047651 |
-| emergencyDecel | 9 | 9 |
+| Parameter | SUMO default | Min | Mean | Max | Values clipped |
+|---|---|---|---|---|---|
+| tau (s) | 1.0 | 0.711 | 1.008 | 1.316 | 0 |
+| sigma | 0.5 | 0.344 | 0.523 | 0.680 | 0 |
+| speedFactor | 1.0 | 0.850 | 1.001 | 1.164 | 5 |
+| accel (m/s²) | 2.6 | 1.800 | 2.598 | 3.533 | 2 |
 
-## Missingness and limitations
+- Mean `accel` by age group: young 2.86, middle 2.60, old 2.42. Young men average 3.01 and old women 2.28.
+- 38 drivers have a configured `accel` above 3.0 m/s².
+- 11 drivers are configured red-light violators: 3 young, 8 middle, none old.
 
-- Road legal limits remain unverified. network_speed_audit.json lists 153 tertiary lanes near 80 km/h, with edge IDs and original values. No road speed was changed. Exceedance is relative to SUMO lane limits.
-- startupDelay actual runtime getter is null for all drivers. Sampled configuration values are retained.
-- Anonymous inline routes have null route_id; route_edges preserves their exact sequence.
-- Missing leaders and upcoming signals, first-observation jerk, nonclosing TTC, zero-speed headway and zero-exposure rates are null. Per-column counts are in data_quality.json.
-- Failed departures cannot be established from pending vehicles at a cap; failed_departures_count is null. There were zero not-departed vehicles in these executed experiments.
-- No SSM device data were collected; no SSM conflicts or red-light violations are inferred.
-- Telemetry omits insertion and arrival intervals and teleport gaps from exposure; TripInfo provides authoritative whole-trip measurements.
-- Telemetry Parquet files use Hive run_id partitions. run_id is reconstructed from the directory and omitted from individual physical files to avoid duplicate partition-column type conflicts. Both pyarrow.dataset and pq.read_table on the telemetry directory were exercised.
-- Original network, routes, configuration and baseline TripInfo SHA256 hashes still match the pre-run manifest.
-- No classification, insurance scoring, premiums or ML models were implemented.
+## 5. Recorded events
 
-## Reproduce and inspect
+Counts are per trip, from `trip_summary.parquet`. "Trips with at least one" is the number of the 3,000 trips with one or more episodes.
 
-See README.md and docs/methodology.md. Output directories must be new. Read metadata, dictionaries, quality reports and raw XML in data/experiments/balanced_12.
+| Event | Episodes | Trips with at least one | Definition |
+|---|---|---|---|
+| Acceleration | 289 | 164 | ≥ 3.0 m/s² for at least 1 s |
+| Braking | 11,581 | 2,912 | ≤ −4.5 m/s² for at least 1 s |
+| Network speed exceedance | 9,346 | 599 | Speed above 1.05 × SUMO lane limit for at least 1 s (limit unverified) |
+| Short headway | 311 | 275 | Time headway below 1.0 s for at least 1 s |
+| Closing TTC below 1.5 s | 1,756 | 1,339 | Closing TTC below 1.5 s for at least 1 s; `longitudinal_near_miss` in the data, not a verified near-miss |
+| Lane change | 3,199 | 1,514 | Official SUMO lane-change records |
+| Red-light crossing | 72 | 67 | Crossing a signal that showed red on the last step the vehicle sampled it |
+| Collision | 1 | 1 | One vehicle-pair collision (driver D128, trip 9); two vehicle-steps recorded as colliding |
+
+Notes:
+
+- **Acceleration** episodes came from 32 drivers. All 32 are in the group of 38 configured above 3.0 m/s². Six of those 38 had no episodes.
+- **Red-light crossings** came from 52 drivers. Ten of the 11 configured violators crossed (28 crossings). The other 42 drivers, who were not configured as violators, made 44 crossings. The configured setting therefore explains only part of the crossings.
+- **Episode files:** the kept run did not keep its per-episode table (`driving_events.parquet`), and the current runner does not write one. These counts come from the trip table.
+
+## 6. Missing values in telemetry
+
+Out of 2,834,301 telemetry rows:
+
+| Field | Null rows | Share | Meaning of null |
+|---|---|---|---|
+| `leader_id` (and leader gap, leader speed) | 1,003,564 | 35.4% | No usable leader found |
+| `time_headway_s` | 1,874,354 | 66.1% | No leader, or ego speed is zero |
+| `longitudinal_ttc_s` | 2,411,897 | 85.1% | No leader, or no positive closing speed |
+| `upcoming_tls_id` | 296,365 | 10.5% | No signal ahead within the search range |
+| `jerk_mps3` | 3,000 | 0.1% | First observation of each trip |
+
+So a usable leader was present in 64.6% of rows, headway was defined in 33.9%, and closing TTC in 14.9%. Use these denominators. A null does not mean safe.
+
+## 7. Limitations
+
+- **One replication.** There is no spread across runs, so every figure describes this one simulated population.
+- **One collision in 3,000 trips.** That is too few for any crash model.
+- **Late departures.** Five trips entered 2.2 to 3.3 h after schedule, and one entered 38 min late. Their trip durations were normal (158.5 to 381 s), so the delays are not in the duration figures. The earlier run notes attribute the five long delays to a blocked bottleneck stub; the kept files do not show the cause.
+- **Queueing.** The longest trip took 80 min (4,807.5 s). The earlier run notes say 14 trips queued at the bottleneck. The kept files do not let that count be checked.
+- **Speed limits are unverified.** Exceedance is relative to SUMO lane limits. `network_speed_audit.json` lists 153 tertiary lanes near 80 km/h.
+- **`startupDelay`** has no runtime value, because SUMO's getter returns nothing.
+- **Red-light crossings** include drivers who were not configured as violators. This report does not separate the causes.
+- **Parameter check.** The manifest records that departure-time parameters were compared with SUMO's getters, and the run stops on any mismatch. The per-vehicle comparison records are not kept, so this folder cannot show the check's detail.
+
+## 8. Files in the kept folder
+
+- `telemetry/run_id=run_0001/part-0000.parquet` (about 240 MB)
+- `trip_summary.parquet`, `driver_parameters.parquet`, `simulation_runs.parquet`
+- `raw/run_0001/`: `run.json`, `command.json`, `collisions.xml`, `trip_summary.parquet`, `driver_parameters.parquet`
+- `aggregated/trip_features_run_0001.parquet` and `engineered/trip_features_engineered_run_0001.parquet`
+- `manifest.json`, `data_dictionary.json`, `data_quality.json`, `build_report.json`, `validation_report.json`, `network_speed_audit.json`
+- `build.log` and `validate.log`
+- `risk_models/`: downstream analysis. See [risk_model_report.md](../data/experiments/low_density_1run_full/risk_models/risk_model_report.md).

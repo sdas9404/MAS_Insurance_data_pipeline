@@ -8,14 +8,13 @@
 # gender and licence stage, plus a seeded individual term that depends only on
 # base_seed and driver_id (the same values in every replication).
 # Evidence for every adjustment: docs/driver_parameter_literature.md (keys below in `evidence`).
-# Directions are literature-informed where a source exists; magnitudes are calibration choices.
+# Directions are literature-informed where a source exists; magnitudes are judgment, not calibrated.
 configuration_version: driver-mapping-0.3
 warning: Exploratory, uncalibrated. No measured crash or insurance risk labels. Validate against installed SUMO 1.28.0.
 simulation:
   step_length_s: 0.5
   car_follow_model: Krauss
   lane_change_model: LC2013
-  replications: 12
   base_seed: 1001
   collision_action: warn            # keep colliding vehicles on the network so every crash is logged
   collision_check_junctions: true   # junction conflicts (red-light crossings) must be checked to be detected

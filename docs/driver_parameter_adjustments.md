@@ -1,6 +1,6 @@
-# Tau, sigma and speedFactor adjustments by driver
+# Tau, sigma, speedFactor and accel adjustments by driver
 
-This note explains how each of the 300 drivers gets its tau, sigma and speedFactor. The values are set in [config/driver_profiles.yaml](../config/driver_profiles.yaml) and calculated in [src/simulation/driver_parameters.py](../src/simulation/driver_parameters.py). The literature behind the adjustments is in [driver_parameter_literature.md](driver_parameter_literature.md).
+This note explains how each of the 300 drivers gets its tau, sigma, speedFactor and accel. accel was added in driver-mapping-0.3 (section 3a). The values are set in [config/driver_profiles.yaml](../config/driver_profiles.yaml) and calculated in [src/simulation/driver_parameters.py](../src/simulation/driver_parameters.py). The literature behind the adjustments is in [driver_parameter_literature.md](driver_parameter_literature.md).
 
 ## 1. The calculation
 
@@ -13,7 +13,7 @@ value = clip( default + age adjustment + gender adjustment + licence adjustment 
 - **random term**: a small seeded value unique to each driver (section 5).
 - **clip**: the value is kept inside fixed bounds (section 2).
 
-Each driver's tau, sigma and speedFactor are then fixed for every replication.
+Each driver's tau, sigma, speedFactor and accel are then fixed for every replication.
 
 ## 2. Defaults, random spread and bounds
 
@@ -22,6 +22,7 @@ Each driver's tau, sigma and speedFactor are then fixed for every replication.
 | tau | 1.0 s | 0.10 s | 0.6 to 1.6 s | Desired minimum time headway. Must be at least the 0.5 s action step. |
 | sigma | 0.5 | 0.05 | 0.2 to 0.8 | Driver imperfection. 0 is perfect driving. |
 | speedFactor | 1.0 | 0.05 | 0.85 to 1.25 | Multiplier on the lane speed limit. Above 1.0 means speeding. |
+| accel | 2.6 m/s² | 0.30 | 1.8 to 3.6 m/s² | Maximum acceleration. Harsh acceleration starts at 3.0 m/s². Added in 0.3. |
 
 ## 3. Adjustment table
 
@@ -80,7 +81,7 @@ Because of these zeros, a driver in the middle age band with a full licence is o
 
 ## 6. Clipping
 
-If the sum is outside the bounds, it is set to the nearest bound. Clipping applies to only a few drivers. In the current file, 5 of the 900 values (300 drivers × 3 parameters) are clipped. The clipped flag is stored in the CSV.
+If the sum is outside the bounds, it is set to the nearest bound. Clipping applies to only a few drivers. In the current file, 7 of the 1,200 values (300 drivers × 4 parameters) are clipped: 5 speedFactor and 2 accel. The clipped flag is stored in the CSV.
 
 ## 7. Worked examples
 
@@ -104,6 +105,7 @@ Full details and grades are in [driver_parameter_literature.md](driver_parameter
 - **sigma, young and G1**: crash rates are much higher for young and novice drivers (Simons-Morton 2020, verified). The mechanism linking this to sigma is a judgment.
 - **speedFactor, male and young**: male and young drivers speed more (Palamara & Stevenson 2003, NHTSA FARS 2024; search snippets, not verified).
 - **tau, gender**: men followed closer in one small study. Other studies disagree, so this is a small effect.
+- **accel, young, old, sex and licence stage**: the direction comes from studies of elevated g-force events, which are more frequent in young and novice drivers and fall with experience, and from gentler acceleration by older drivers. The only source is the `accel_gforce` search snippet, graded S in [driver_parameter_literature.md](driver_parameter_literature.md), section 3. No source was found for a sex difference in acceleration, so the male and female values are judgment. See section 3a.
 - **Magnitudes**: all numbers other than the sourced directions above are judgment, not calibration.
 
 ## 9. How to change an adjustment

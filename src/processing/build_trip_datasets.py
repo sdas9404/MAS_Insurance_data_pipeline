@@ -325,11 +325,10 @@ def write_dictionary(experiment, names, dropped_by_run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--experiment', type=Path, required=True, help='experiment folder containing raw/run_XXXX')
-    parser.add_argument('--runs', type=int, default=5)
     args = parser.parse_args()
     experiment = args.experiment.resolve()
     th = thresholds(experiment)
-    report = [build_run(experiment, i, th) for i in range(1, args.runs + 1)]
+    report = [build_run(experiment, 1, th)]  # the experiment has one run, run_0001
     names = pq.read_schema(experiment / 'engineered' / f'trip_features_engineered_run_0001.parquet').names
     write_dictionary(experiment, names, {r['run_id']: r['dropped_constant_columns'] for r in report})
     (experiment / 'build_report.json').write_text(json.dumps(report, indent=2))

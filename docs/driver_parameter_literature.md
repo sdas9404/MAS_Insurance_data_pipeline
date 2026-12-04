@@ -1,6 +1,6 @@
-# Driver parameter weights: literature and decisions (driver-mapping-0.2)
+# Driver parameter weights: literature and decisions (driver-mapping-0.3)
 
-Status: exploratory SUMO settings. Directions come from the sources below where a source exists. Magnitudes are calibration choices, not measured values. Nothing here is calibrated to Ontario crash or insurance data.
+Status: exploratory SUMO settings. Directions come from the sources below where a source exists. Magnitudes are judgment, not measured values. Nothing here is calibrated to Ontario crash or insurance data.
 
 Config: `config/driver_profiles.yaml`. Generated values: `data/population/driver_parameters.csv`.
 
@@ -8,9 +8,9 @@ Config: `config/driver_profiles.yaml`. Generated values: `data/population/driver
 
 Each of the 300 drivers in `data/population/drivers_300.csv` gets one vType, `driver_<id>`, with no age, gender or licence label in the id.
 
-- `tau`, `sigma`, `speedFactor` = SUMO default + additive adjustments for age band, gender and licence stage + a seeded individual term (depends on base seed and driver id only, so values are the same in every replication) + clipping to bounds.
+- `tau`, `sigma`, `speedFactor`, `accel` = SUMO default + additive adjustments for age band, gender and licence stage + a seeded individual term (depends on base seed and driver id only, so values are the same in every replication) + clipping to bounds.
 - Violators only (red-light, junction conflict): `jmDriveAfterRedTime`, `jmIgnoreFoeProb`, `jmIgnoreFoeSpeed`.
-- All other parameters are fixed at SUMO defaults. The earlier 12-profile ranges for acceleration, deceleration, gap and lane-change parameters are removed.
+- `accel` was fixed at 2.6 m/s² for every driver in version 0.2. From 0.3 it varies by driver, so harsh acceleration can occur. Non-target parameters are fixed at SUMO 1.28 defaults (`fixed_parameters` in the config). The earlier 12-profile ranges are removed.
 
 ## 2. SUMO 1.28 semantics
 
@@ -50,6 +50,12 @@ Grades: **V** = verified metadata (PubMed or Crossref) and abstract read. **S** 
 | G1 | speedFactor | +0.02 | Novice speeding is a common concern | Palamara & Stevenson 2003 [S]; Ontario G1/G2 survey, n = 39 [S] | S, J |
 | G2 (second stage) | sigma | +0.03 | As G1, smaller | as G1 | J |
 | G2 | speedFactor | +0.02 | Speeding offences peaked around 24 months after licensing [S] | Palamara & Stevenson 2003 [S] | S, J |
+| Age 16–24 | accel | +0.20 m/s² | Elevated g-force events (harsh acceleration and braking) are more frequent in young and novice drivers | Config cites Simons-Morton et al., naturalistic teen driving studies (`accel_gforce`). Not verified, and not the 2020 paper above [S] | S (direction), J (magnitude) |
+| Age 65+ | accel | −0.20 m/s² | Older drivers accelerate more gently | As above [S] | S (direction), J (magnitude) |
+| Male | accel | +0.10 m/s² | No source is recorded in the config for a sex difference in acceleration | None | J |
+| Female | accel | −0.10 m/s² | Mirror of male | None | J |
+| G1 | accel | +0.10 m/s² | Elevated g-force events fall with experience | As above [S] | S (direction), J (magnitude) |
+| G2 | accel | +0.05 m/s² | As G1, smaller | As above [S] | S (direction), J (magnitude) |
 
 Reference values with no adjustment: age 25–64, licence G (full), and all tau adjustments for age and licence.
 

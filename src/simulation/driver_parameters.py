@@ -91,6 +91,73 @@ def driver_values(cfg, driver, base_seed):
     return out
 
 
+DEMOGRAPHIC_FIELDS = ('age_group', 'gender', 'experience')
+
+
+def write_values(path, cfg, drivers, seed):
+    """Write one row per driver: demographics, then every value driver_values returns."""
+    rows = []
+    for d in drivers:
+        v = driver_values(cfg, d, seed)
+        rows.append({**{k: d[k] for k in ['driver_id', *DEMOGRAPHIC_FIELDS]}, **v})
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows)
+
+
+def read_saved(path):
+    """Read a file written by write_values. Returns (values, demographics), both keyed by driver_id.
+
+    Flags (red_light_violator and every *_clipped column) are read back as booleans, empty cells as None,
+    and every other value as a float. The values dict has no demographic keys.
+    """
+    values, demographics = {}, {}
+    with Path(path).open(newline='') as f:
+        for row in csv.DictReader(f):
+            driver_id = row['driver_id']
+            demographics[driver_id] = {k: row[k] for k in DEMOGRAPHIC_FIELDS}
+            v = {}
+            for key, text in row.items():
+                if key == 'driver_id' or key in DEMOGRAPHIC_FIELDS:
+                    continue
+                if key == 'red_light_violator' or key.endswith('_clipped'):
+                    v[key] = text == 'True'
+                elif text == '':
+                    v[key] = None
+                else:
+                    v[key] = float(text)
+            values[driver_id] = v
+    return values, demographics
+
+
+def check_saved(cfg, drivers, seed, values, demographics):
+    """Raise ValueError unless the saved values match the population file and the config they describe."""
+    ids = {d['driver_id'] for d in drivers}
+    if set(values) != ids or set(demographics) != ids:
+        raise ValueError('driver_parameters.csv does not list the same drivers as the population file')
+    for d in drivers:
+        key = d['driver_id']
+        if any(demographics[key][f] != d[f] for f in DEMOGRAPHIC_FIELDS):
+            raise ValueError(f'{key}: demographics in driver_parameters.csv differ from the population file')
+        expected = {k: v for k, v in driver_values(cfg, d, seed).items() if k != 'driver_id'}
+        saved = values[key]
+        if set(saved) != set(expected):
+            raise ValueError(f'{key}: driver_parameters.csv has different columns from the config')
+        for name, value in expected.items():
+            got = saved[name]
+            if value is None or isinstance(value, bool):
+                ok = got == value
+            else:
+                ok = got is not None and math.isclose(got, value, rel_tol=1e-12, abs_tol=1e-12)
+            if not ok:
+                raise ValueError(f'{key}: {name} is {got} in driver_parameters.csv but {value} from the config. '
+                                 'Regenerate it with src/simulation/driver_parameters.py, then rerun.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'config/driver_profiles.yaml')
@@ -101,17 +168,8 @@ def main():
     cfg = load_config(args.config, cfg_step(args.config))
     seed = cfg['simulation']['base_seed'] if args.seed is None else args.seed
     drivers = load_drivers(args.population)
-    rows = []
-    for d in drivers:
-        v = driver_values(cfg, d, seed)
-        rows.append({**{k: d[k] for k in ['driver_id', 'age_group', 'gender', 'experience']}, **v})
-    fields = list(rows[0])
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open('w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
-    print(f'wrote {len(rows)} drivers to {args.output}')
+    n = write_values(args.output, cfg, drivers, seed)
+    print(f'wrote {n} drivers to {args.output}')
 
 
 def cfg_step(path):

@@ -72,7 +72,7 @@ def build(config_path=ROOT/'config/driver_profiles.yaml', n_drivers=300, outdir=
     write_routes(outdir/'drivers_3000.rou.xml', driver_vehicles,
                  f'Driver trips: {n_drivers} drivers x {cfg["trips_per_driver"]} trips, seed {cfg["seeds"]["driver_trips"]}')
 
-    # Medium-density background traffic on the same network.
+    # Background traffic on the same network.
     bg_period = cfg['background']['period_s']
     background = random_trips(net, scratch/'background_routes.xml', 0, horizon, bg_period, cfg['seeds']['background'],
                               'bg', cfg['background']['min_distance_m'], scratch)

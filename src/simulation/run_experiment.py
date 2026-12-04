@@ -20,15 +20,14 @@ import pyarrow.compute
 import yaml
 import traci
 import traci.constants as tc
-from src.simulation.driver_parameters import TARGET, driver_values, load_config, load_drivers, seed_for
+from src.simulation.driver_parameters import TARGET, check_saved, load_config, load_drivers, read_saved, seed_for
 
 ROOT = Path(__file__).resolve().parents[2]
 PARAMS = 'speedFactor accel decel tau minGap sigma actionStepLength startupDelay lcStrategic lcSpeedGain lcCooperative lcKeepRight lcAssertive lcOvertakeRight'.split()
-INPUTS = ['network/london_filtered.net.xml', 'routes/low_density/drivers_3000.rou.xml', 'routes/low_density/background_low.rou.xml', 'london.sumocfg']  # route entries are only defaults; the actual routes follow the config's density_level
+INPUTS = ['network/london_filtered.net.xml', 'routes/low_density/drivers_3000.rou.xml', 'routes/low_density/background_low.rou.xml', 'london.sumocfg']  # the low-density route files the run uses
 STRINGS = 'run_id vehicle_id driver_id lane_id edge_id leader_id upcoming_tls_id upcoming_tls_state'.split()
 NUMBERS = 'time_s speed_mps accel_mps2 jerk_mps3 lane_position_m x_m y_m distance_m lane_max_speed_mps speed_to_lane_limit_ratio leader_gap_sumo_m leader_gap_physical_m leader_speed_mps time_headway_s longitudinal_ttc_s current_waiting_time_s upcoming_tls_distance_m heading_deg time_loss_s allowed_speed_mps'.split()
 TELEMETRY = pa.schema([(s, pa.string()) for s in STRINGS] + [('lane_index', pa.int32())] + [(s, pa.float64()) for s in NUMBERS])
-EVENT_SCHEMA = pa.schema([(s, pa.string()) for s in ['run_id','vehicle_id','driver_id','event_type','lane_id','edge_id','reason']] + [(s,pa.float64()) for s in ['start_s','end_s','duration_s','peak_value']])
 THRESHOLDS = dict(acceleration=3.0, braking=-4.5, network_speed_ratio=1.05, headway_s=1.0, ttc_s=1.5, minimum_episode_s=1.0)
 KINDS = ['acceleration','braking','network_speed_exceedance','short_headway','longitudinal_near_miss','lane_change','red_light_violation','collision']
 
@@ -48,8 +47,8 @@ def driver_vtype(cfg, values, driver_id):
         attrs['jmIgnoreFoeSpeed'] = format(values['jmIgnoreFoeSpeed'],'.17g')
     return params, attrs
 
-def scenario(cfg, run_index, base_seed, step, folder, drivers, routes_path):
-    """One vType per driver; each driver trip has id D<nnn>_T<mm> and uses its driver's vType."""
+def scenario(cfg, base_seed, values_by, folder, drivers, routes_path):
+    """One vType per driver, using the saved values in values_by; each trip has id D<nnn>_T<mm> and uses its driver's vType."""
     tree = ET.parse(routes_path)
     root = tree.getroot()
     vehicles = root.findall('vehicle')
@@ -62,7 +61,6 @@ def scenario(cfg, run_index, base_seed, step, folder, drivers, routes_path):
     expected_trips = cfg['traffic']['trips_per_driver']
     if set(counts) != set(by_driver) or set(counts.values()) != {expected_trips}:
         raise ValueError(f'Driver trips must be {expected_trips} per driver for all {len(by_driver)} drivers')
-    values_by = {d: driver_values(cfg, by_driver[d], base_seed) for d in sorted(by_driver)}
     for index, driver_id in enumerate(sorted(by_driver)):
         root.insert(index, ET.Element('vType', driver_vtype(cfg, values_by[driver_id], driver_id)[1]))
     rows = []
@@ -120,14 +118,14 @@ def audit(out, status='unverified', evidence=None):
                 rows.append(dict(edge_id=edge.get('id'),lane_id=lane.get('id'),speed_mps=float(lane.get('speed')),speed_kmh=float(lane.get('speed'))*3.6))
     (out/'network_speed_audit.json').write_text(json.dumps(dict(network_speed_status=status,evidence=str(evidence) if evidence else None,tertiary_80_kmh_lanes=rows,limitation='No authoritative road-limit source supplied; exceedance is relative to SUMO network only.'),indent=2))
 
-def run_one(args,cfg,index,out,drivers):
-    run_id=f'run_{index+1:04d}'
+def run_one(args,cfg,out,drivers,values):
+    run_id='run_0001'
     raw=out/'raw'/run_id; raw.mkdir(parents=True,exist_ok=False)
     telemetry=out/'telemetry'/f'run_id={run_id}'; telemetry.mkdir(parents=True)
-    route, params=scenario(cfg,index,args.seed,args.step_length,raw,drivers,args.driver_routes)
+    route, params=scenario(cfg,args.seed,values,raw,drivers,args.driver_routes)
     byid={p['vehicle_id']:p for p in params}
     for p in params: p['run_id']=run_id
-    sumo_seed=seed_for(args.seed,'sumo',index)
+    sumo_seed=seed_for(args.seed,'sumo',0)
     cmd=[args.sumo,'--net-file',str(ROOT/INPUTS[0]),'--route-files',f'{route},{args.background_routes}','--additional-files',str(ROOT/'network/london.poly.xml'),'--step-length',str(args.step_length),'--seed',str(sumo_seed),'--step-method.ballistic','true','--xml-validation','always','--tripinfo-output',str(raw/'tripinfo.xml'),'--tripinfo-output.write-unfinished','true','--lanechange-output',str(raw/'lanechanges.xml'),'--collision.action',cfg['simulation']['collision_action'],'--collision.check-junctions',str(cfg['simulation']['collision_check_junctions']).lower(),'--collision-output',str(raw/'collisions.xml'),'--statistic-output',str(raw/'statistics.xml'),'--log',str(raw/'sumo.log'),'--error-log',str(raw/'warnings.log'),'--no-step-log','true','--precision','10']
     (raw/'command.json').write_text(json.dumps(cmd,indent=2))
     started=time.perf_counter(); traci.start(cmd)
@@ -135,7 +133,7 @@ def run_one(args,cfg,index,out,drivers):
     if '1.28.0' not in version: conn.close(); raise RuntimeError(version)
     variables=[tc.VAR_SPEED,tc.VAR_ACCELERATION,tc.VAR_LANE_ID,tc.VAR_ROAD_ID,tc.VAR_LANE_INDEX,tc.VAR_LANEPOSITION,tc.VAR_POSITION,tc.VAR_DISTANCE,tc.VAR_WAITING_TIME,tc.VAR_NEXT_TLS,tc.VAR_ANGLE,tc.VAR_TIMELOSS,tc.VAR_ALLOWED_SPEED]
     writer=pq.ParquetWriter(telemetry/'part-0000.parquet',TELEMETRY.remove(0),compression='zstd')
-    buffer=[]; previous={}; stats=defaultdict(lambda:dict(speeds=[],exposure_s=0.,distance=0.,ratio_distance=0.,ratio_valid_distance=0.)); seen=set(); bg_seen=set(); arrived=set(); teleports=Counter(); collisions=0; episodes=Episodes(args.minimum_episode_s); lane_speeds={}; actual=[]; now=0; signal_before={}; signal_events=[]
+    buffer=[]; previous={}; stats=defaultdict(lambda:dict(speeds=[],exposure_s=0.,distance=0.,ratio_distance=0.,ratio_valid_distance=0.)); seen=set(); bg_seen=set(); arrived=set(); teleports=Counter(); collisions=0; episodes=Episodes(args.minimum_episode_s); lane_speeds={}; now=0; signal_before={}; signal_events=[]
     try:
         while conn.simulation.getMinExpectedNumber()>0 and now < args.max_time:
             conn.simulationStep(); now=conn.simulation.getTime()
@@ -153,7 +151,6 @@ def run_one(args,cfg,index,out,drivers):
                 observed['startupDelay']=float(startup) if startup else None
                 for key,value in observed.items():
                     if value is not None and not math.isclose(expected[key],value,abs_tol=1e-6): raise RuntimeError(f'Parameter mismatch {vid} {key}: {expected[key]} != {value}')
-                actual.append(dict(run_id=run_id,vehicle_id=vid,**observed))
             for vid in active:
                 state=conn.vehicle.getSubscriptionResults(vid)
                 if not state: continue
@@ -213,26 +210,31 @@ def run_one(args,cfg,index,out,drivers):
         summaries.append(row)
     collision_records=len(ET.parse(raw/'collisions.xml').getroot().findall('collision'))
     run=dict(run_id=run_id,scenario_id=run_id,sumo_version=version,base_seed=args.seed,assignment_seed=seed_for(args.seed,'assignment'),sumo_seed=sumo_seed,step_length_s=args.step_length,expected_count=len(params),departed_count=len(seen),arrived_count=len(arrived&set(byid)),incomplete_count=len(params)-len(arrived&set(byid)),not_departed_count=len(params)-len(seen),failed_departures_count=None,background_departed_count=len(bg_seen),background_arrived_count=len(arrived-set(byid)),teleported_count=len([v for v in teleports if v in byid]),teleport_event_count=sum(teleports.values()),collision_count=collision_records,colliding_vehicle_step_count=collisions,truncated=conn is not None and now>=args.max_time and len(arrived&set(byid))<len(params),end_time_s=now,runtime_s=time.perf_counter()-started,os=platform.platform(),network_sha256=sha(ROOT/INPUTS[0]),route_sha256=sha(args.driver_routes),background_route_sha256=sha(args.background_routes),network_speed_status=args.network_speed_status,scenario_sha256=sha(route),config_sha256=sha(args.config))
-    write_table(raw/'driver_parameters.parquet',params); write_table(raw/'observed_parameters.parquet',actual); write_table(raw/'trip_summary.parquet',summaries); write_table(raw/'driving_events.parquet',events,EVENT_SCHEMA)
+    write_table(raw/'driver_parameters.parquet',params); write_table(raw/'trip_summary.parquet',summaries)
     (raw/'run.json').write_text(json.dumps(run,indent=2)); print(json.dumps(run),flush=True)
-    return params,summaries,events,run
+    return params,summaries,run
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--runs',type=int,default=12); parser.add_argument('--start-index',type=int,default=0,help='replication index of the first run; run k uses index k-1, so seeds match a single process');parser.add_argument('--seed',type=int,default=1001); parser.add_argument('--step-length',type=float,default=.5); parser.add_argument('--max-time',type=float,default=None,help='default: traffic.max_time_s in the config');parser.add_argument('--driver-routes',type=Path,default=None,help='default: routes/<density_level>_density/drivers_3000.rou.xml');parser.add_argument('--background-routes',type=Path,default=None,help='default: routes/<density_level>_density/background_<density_level>.rou.xml'); parser.add_argument('--sumo',default=shutil.which('sumo')); parser.add_argument('--config',type=Path,default=ROOT/'config/driver_profiles.yaml'); parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--seed',type=int,default=None,help='default: simulation.base_seed in the config'); parser.add_argument('--step-length',type=float,default=.5); parser.add_argument('--max-time',type=float,default=None,help='default: traffic.max_time_s in the config');parser.add_argument('--sumo',default=shutil.which('sumo')); parser.add_argument('--config',type=Path,default=ROOT/'config/driver_profiles.yaml'); parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--network-speed-status',choices=['unverified','validated','corrected'],default='unverified')
     parser.add_argument('--speed-limit-evidence',type=Path)
     parser.add_argument('--population',type=Path,default=ROOT/'data/population/drivers_300.csv')
+    parser.add_argument('--parameters',type=Path,default=ROOT/'data/population/driver_parameters.csv')
     for key,value in THRESHOLDS.items(): parser.add_argument('--'+key.replace('_','-'),type=float,default=value)
     args=parser.parse_args()
-    if not 1<=args.runs<=12 or (args.max_time is not None and args.max_time<=0): parser.error('runs must be 1..12; cap positive')
+    if args.max_time is not None and args.max_time<=0: parser.error('cap must be positive')
     if args.network_speed_status != 'unverified' and (not args.speed_limit_evidence or not args.speed_limit_evidence.is_file()): parser.error('validated/corrected status requires a provenance evidence file')
     if args.minimum_episode_s <= 0 or args.headway_s <= 0 or args.ttc_s <= 0: parser.error('episode and time thresholds must be positive')
     cfg=load_config(args.config,args.step_length); drivers=load_drivers(args.population)
-    level=cfg['traffic']['background']['density_level']
+    if args.seed is None: args.seed=cfg['simulation']['base_seed']
+    if cfg['traffic']['background']['density_level']!='low': parser.error('this experiment is low background density only (traffic.background.density_level)')
+    if not args.parameters.is_file(): parser.error(f'missing {args.parameters}: run src/simulation/driver_parameters.py first')
+    values,demographics=read_saved(args.parameters)
+    try: check_saved(cfg,drivers,args.seed,values,demographics)
+    except ValueError as error: parser.error(str(error))
     if args.max_time is None: args.max_time=float(cfg['traffic']['max_time_s'])
-    if args.driver_routes is None: args.driver_routes=ROOT/f'routes/{level}_density/drivers_3000.rou.xml'
-    if args.background_routes is None: args.background_routes=ROOT/f'routes/{level}_density/background_{level}.rou.xml'
+    args.driver_routes=ROOT/INPUTS[1]; args.background_routes=ROOT/INPUTS[2]
     out=args.output.resolve(); out.mkdir(parents=True,exist_ok=False)
     inputs=[INPUTS[0],str(args.driver_routes),str(args.background_routes),INPUTS[3]]  # the route files actually used
     hashes={p:sha(ROOT/p) for p in inputs}; audit(out,args.network_speed_status,args.speed_limit_evidence)
@@ -249,14 +251,12 @@ def main():
     schema=route_xsd.read_text()
     for key in PARAMS+['apparentDecel','emergencyDecel']:
         if f'name="{key}"' not in schema: raise RuntimeError('Installed schema lacks '+key)
-    manifest=dict(arguments={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},input_hashes=hashes,population_sha256=sha(args.population),sumo_home=os.environ.get('SUMO_HOME'),installed_schema_sha256=sha(route_xsd),parameter_validation='installed XSD + SUMO --xml-validation always + departure TraCI getter comparison',ssm='Not enabled; longitudinal TTC is not SSM TTC/DRAC/PET',thresholds={k:getattr(args,k) for k in THRESHOLDS})
+    manifest=dict(arguments={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},input_hashes=hashes,population_sha256=sha(args.population),parameters_sha256=sha(args.parameters),sumo_home=os.environ.get('SUMO_HOME'),installed_schema_sha256=sha(route_xsd),parameter_validation='installed XSD + SUMO --xml-validation always + departure TraCI getter comparison',ssm='Not enabled; longitudinal TTC is not SSM TTC/DRAC/PET',thresholds={k:getattr(args,k) for k in THRESHOLDS})
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2))
-    all_params=[]; all_trips=[]; all_events=[]; runs=[]
-    for index in range(args.start_index, args.start_index + args.runs):  # start-index lets separate processes run other replications
-        p,t,e,r=run_one(args,cfg,index,out,drivers); all_params+=p; all_trips+=t; all_events+=e; runs.append(r)
-        for name,rows,schema in [('driver_parameters',all_params,None),('trip_summary',all_trips,None),('driving_events',all_events,EVENT_SCHEMA),('simulation_runs',runs,None)]: write_table(out/(name+'.parquet'),rows,schema)
+    params,trips,run=run_one(args,cfg,out,drivers,values)
+    for name,rows in [('driver_parameters',params),('trip_summary',trips),('simulation_runs',[run])]: write_table(out/(name+'.parquet'),rows)
     quality=dict(original_inputs_unchanged=hashes=={p:sha(ROOT/p) for p in inputs},tables={},warnings=['Road speed limits unverified','No SSM device output; red-light violation = crossing a signal that showed red on the last step the vehicle saw it','startupDelay getter unavailable in installed SUMO; XML accepted but runtime value unverified','Failed departures cannot be inferred as failures from vehicles pending at cap; field null','Telemetry excludes pre-departure, final arrival step and teleport gaps; authoritative TripInfo distance differs from sampled exposure'])
-    for name in ['driver_parameters','trip_summary','driving_events','simulation_runs']:
+    for name in ['driver_parameters','trip_summary','simulation_runs']:
         table=pq.read_table(out/(name+'.parquet')); keys=['run_id','vehicle_id'] if name in ['driver_parameters','trip_summary'] else ['run_id'] if name=='simulation_runs' else []
         records=table.select(keys).to_pylist() if keys else []
         unique=len({tuple(r.values()) for r in records})==len(records)
@@ -266,10 +266,8 @@ def main():
     for file in (out/'telemetry').rglob('*.parquet'):
         table=pq.ParquetFile(file).read(); telemetry_rows+=table.num_rows; nulls.update({c:table[c].null_count for c in table.column_names})
     quality['tables']['telemetry']=dict(rows=telemetry_rows,null_counts=dict(nulls))
-    quality['runs']=runs
+    quality['runs']=[run]
     (out/'data_quality.json').write_text(json.dumps(quality,indent=2))
-    from src.processing.data_dictionary import dictionary
-    dictionary(out)
     if not quality['original_inputs_unchanged']: raise RuntimeError('Original inputs modified')
 
 if __name__=='__main__': main()

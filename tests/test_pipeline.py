@@ -6,7 +6,7 @@ import pyarrow as pa
 import pytest
 import yaml
 
-from src.simulation.driver_parameters import TARGET, driver_values, load_config, load_drivers
+from src.simulation.driver_parameters import TARGET, check_saved, driver_values, load_config, load_drivers, read_saved, write_values
 from src.simulation.run_experiment import ROOT, TELEMETRY, Episodes, following, scenario, seed_for
 
 
@@ -84,9 +84,13 @@ def write_driver_routes(path, n_drivers=300, trips=10, route='shared'):
     return path
 
 
+def values_for(cfg, drivers):
+    return {d['driver_id']: driver_values(cfg, d, 1001) for d in drivers}
+
+
 def test_scenario_one_vtype_per_driver(cfg, drivers, tmp_path):
     routes = write_driver_routes(tmp_path/'drivers.rou.xml')
-    path, rows = scenario(cfg, 0, 1001, .5, tmp_path, drivers, routes)
+    path, rows = scenario(cfg, 1001, values_for(cfg, drivers), tmp_path, drivers, routes)
     generated = ET.parse(path).getroot()
     assert len(rows) == 3000 and len({r['driver_id'] for r in rows}) == 300
     by_id = {r['vehicle_id']: r for r in rows}
@@ -104,18 +108,27 @@ def test_scenario_one_vtype_per_driver(cfg, drivers, tmp_path):
     assert with_attribute == violators
 
 
-def test_parameters_identical_across_replications(cfg, drivers, tmp_path):
-    (tmp_path/'r0').mkdir(); (tmp_path/'r5').mkdir()
-    routes = write_driver_routes(tmp_path/'drivers.rou.xml')
-    _, first = scenario(cfg, 0, 1001, .5, tmp_path/'r0', drivers, routes)
-    _, later = scenario(cfg, 5, 1001, .5, tmp_path/'r5', drivers, routes)
-    values = lambda rows: {r['driver_id']: (r['tau'], r['sigma'], r['speedFactor'], r['jmDriveAfterRedTime']) for r in rows}
-    assert values(first) == values(later)
+def test_saved_values_match_config_and_population(cfg, drivers, tmp_path):
+    path = tmp_path/'driver_parameters.csv'
+    assert write_values(path, cfg, drivers, 1001) == 300
+    values, demographics = read_saved(path)
+    check_saved(cfg, drivers, 1001, values, demographics)  # raises if any value or demographic differs
+
+
+def test_saved_values_refuse_other_seed_and_edits(cfg, drivers, tmp_path):
+    path = tmp_path/'driver_parameters.csv'
+    write_values(path, cfg, drivers, 1001)
+    values, demographics = read_saved(path)
+    with pytest.raises(ValueError, match='Regenerate'):
+        check_saved(cfg, drivers, 1002, values, demographics)
+    values['D001']['tau'] += 0.01
+    with pytest.raises(ValueError, match='D001: tau'):
+        check_saved(cfg, drivers, 1001, values, demographics)
 
 
 def test_individual_variation_and_seeds(cfg, drivers, tmp_path):
     routes = write_driver_routes(tmp_path/'drivers.rou.xml')
-    _, rows = scenario(cfg, 0, 1001, .5, tmp_path, drivers, routes)
+    _, rows = scenario(cfg, 1001, values_for(cfg, drivers), tmp_path, drivers, routes)
     values = [r['speedFactor'] for r in rows if r['trip_index'] == 1]  # one value per driver
     lo, hi = cfg['clip']['speedFactor']
     # Repeats are allowed only where clipping pins a driver to a bound.
@@ -158,7 +171,7 @@ def test_actual_pilot_outputs_read_back():
 
 def test_named_route_and_children(cfg, drivers, tmp_path):
     routes = write_driver_routes(tmp_path/'drivers.rou.xml', route='shared')
-    path, rows = scenario(cfg, 0, 1001, .5, tmp_path, drivers, routes)
+    path, rows = scenario(cfg, 1001, values_for(cfg, drivers), tmp_path, drivers, routes)
     generated = ET.parse(path).getroot()
     assert generated.find("route[@id='shared']").get('edges') == 'a b'
     assert all(v.get('route') == 'shared' and v.find('param').get('value') == 'preserve' for v in generated.findall('vehicle'))

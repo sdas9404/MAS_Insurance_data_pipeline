@@ -1,5 +1,7 @@
 ﻿# Research enrichment of the twelve-run pilot
 
+> **Superseded.** This note describes the earlier 12-run `balanced_12` design, which has been removed. The files in `data/research_enrichment_v1` were built from that run and have not been rebuilt for `low_density_1run_full`. Do not use them with the current experiment.
+
 These files add exposure-aware measurements to the existing synthetic experiment. They do not add trips, real-world observations, risk labels, or calibrated risk estimates. The original `data/experiments/balanced_12` files remain unchanged. Join all individual tables on `(run_id, vehicle_id)`.
 
 ## Files
