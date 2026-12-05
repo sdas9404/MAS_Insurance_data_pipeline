@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="system-ui,sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#191919">Insurer objective on evaluation draws (ladder, w = 1)</text>
+<rect x="70" y="36" width="10" height="10" rx="2" fill="#257de0"/><text x="85" y="45" fill="#191919">all 10</text>
+<rect x="142" y="36" width="10" height="10" rx="2" fill="#f47230"/><text x="157" y="45" fill="#191919">plain threshold</text>
+<rect x="277" y="36" width="10" height="10" rx="2" fill="#00b894"/><text x="292" y="45" fill="#191919">best-(k,v)</text>
+<line x1="70" x2="700" y1="340.0" y2="340.0" stroke="#e6e6e6"/><text x="62" y="344.0" text-anchor="end" fill="#666666">0</text>
+<line x1="70" x2="700" y1="272.5" y2="272.5" stroke="#e6e6e6"/><text x="62" y="276.5" text-anchor="end" fill="#666666">25</text>
+<line x1="70" x2="700" y1="205.0" y2="205.0" stroke="#e6e6e6"/><text x="62" y="209.0" text-anchor="end" fill="#666666">50</text>
+<line x1="70" x2="700" y1="137.5" y2="137.5" stroke="#e6e6e6"/><text x="62" y="141.5" text-anchor="end" fill="#666666">75</text>
+<line x1="70" x2="700" y1="70.0" y2="70.0" stroke="#e6e6e6"/><text x="62" y="74.0" text-anchor="end" fill="#666666">100</text>
+<text x="385.0" y="386" text-anchor="middle" fill="#666666">share of trips innocently lost</text>
+<text transform="translate(18,205.0) rotate(-90)" text-anchor="middle" fill="#666666">J = error + w x harm (lower is better)</text>
+<text x="100.0" y="358" text-anchor="middle" fill="#191919">0%</text>
+<text x="290.0" y="358" text-anchor="middle" fill="#191919">2%</text>
+<text x="480.0" y="358" text-anchor="middle" fill="#191919">5%</text>
+<text x="670.0" y="358" text-anchor="middle" fill="#191919">10%</text>
+<polyline points="100.0,340.0 290.0,181.9 480.0,146.1 670.0,118.4" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="100.0" cy="340.0" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>all 10, 0%: 0.00</title></circle>
+<circle cx="290.0" cy="181.9" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>all 10, 2%: 58.54</title></circle>
+<circle cx="480.0" cy="146.1" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>all 10, 5%: 71.83</title></circle>
+<circle cx="670.0" cy="118.4" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>all 10, 10%: 82.09</title></circle>
+<polyline points="100.0,340.0 290.0,308.6 480.0,302.5 670.0,293.4" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="100.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>plain threshold, 0%: 0.00</title></circle>
+<circle cx="290.0" cy="308.6" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>plain threshold, 2%: 11.62</title></circle>
+<circle cx="480.0" cy="302.5" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>plain threshold, 5%: 13.89</title></circle>
+<circle cx="670.0" cy="293.4" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>plain threshold, 10%: 17.27</title></circle>
+<polyline points="100.0,340.0 290.0,313.7 480.0,309.6 670.0,303.1" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="100.0" cy="340.0" r="4" fill="#00b894" stroke="#fff" stroke-width="2"><title>best-(k,v), 0%: 0.00</title></circle>
+<circle cx="290.0" cy="313.7" r="4" fill="#00b894" stroke="#fff" stroke-width="2"><title>best-(k,v), 2%: 9.74</title></circle>
+<circle cx="480.0" cy="309.6" r="4" fill="#00b894" stroke="#fff" stroke-width="2"><title>best-(k,v), 5%: 11.27</title></circle>
+<circle cx="670.0" cy="303.1" r="4" fill="#00b894" stroke="#fff" stroke-width="2"><title>best-(k,v), 10%: 13.66</title></circle>
+</svg>

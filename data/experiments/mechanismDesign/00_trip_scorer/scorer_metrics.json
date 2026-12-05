@@ -1,0 +1,75 @@
+{
+  "features": [
+    "speed_mps_mean",
+    "median_speed_mps",
+    "p95_speed_mps",
+    "accel_mps2_mean",
+    "positive_accel_mps2_mean",
+    "braking_mps2_mean",
+    "jerk_mps3_mean",
+    "abs_jerk_mps3_mean",
+    "time_headway_s_mean",
+    "relative_speed_mps_mean",
+    "speed_mps_max",
+    "lane_changes_per_km"
+  ],
+  "repeats": 5,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "scorers": {
+    "rf": {
+      "driver_accuracy": 0.65,
+      "driver_roc_auc": 0.692088888888889,
+      "trip_roc_auc": 0.6572982222222222,
+      "split_half_r": 0.9376673611327208,
+      "reliability_10_trips": 0.967831094171478,
+      "trip_score_percentiles": {
+        "5": 0.29977442200529375,
+        "50": 0.46703458444991675,
+        "70": 0.5062315914710943,
+        "80": 0.5803718525411282,
+        "90": 0.780291698937944,
+        "95": 0.8348421144788305,
+        "100": 0.9467904436502449
+      },
+      "spearman_with_main_rf": 0.4895445504950054,
+      "main_rf_accuracy_same_drivers": 0.7033333333333334
+    },
+    "logreg": {
+      "driver_accuracy": 0.6066666666666667,
+      "driver_roc_auc": 0.6610222222222223,
+      "trip_roc_auc": 0.5773848888888888,
+      "split_half_r": 0.5036625488201892,
+      "reliability_10_trips": 0.6699143357868098,
+      "trip_score_percentiles": {
+        "5": 0.36485627221127115,
+        "50": 0.5058166983246761,
+        "70": 0.5450834102352735,
+        "80": 0.5714449189810789,
+        "90": 0.6047536962255785,
+        "95": 0.6330973073029541,
+        "100": 0.8175198828356232
+      },
+      "spearman_with_main_rf": 0.5011646796075512,
+      "main_rf_accuracy_same_drivers": 0.7033333333333334
+    },
+    "rf_shallow": {
+      "driver_accuracy": 0.6433333333333333,
+      "driver_roc_auc": 0.7204888888888887,
+      "trip_roc_auc": 0.6428186666666666,
+      "split_half_r": 0.9125608576635009,
+      "reliability_10_trips": 0.9542816418174949,
+      "trip_score_percentiles": {
+        "5": 0.35743639326591314,
+        "50": 0.4569866768451682,
+        "70": 0.4699001226254485,
+        "80": 0.556875995304514,
+        "90": 0.7553501948165675,
+        "95": 0.7979199471017111,
+        "100": 0.8848956610685562
+      },
+      "spearman_with_main_rf": 0.6717025744730496,
+      "main_rf_accuracy_same_drivers": 0.7033333333333334
+    }
+  }
+}

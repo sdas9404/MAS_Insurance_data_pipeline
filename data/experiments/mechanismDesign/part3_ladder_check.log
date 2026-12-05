@@ -1,0 +1,10 @@
+rf done
+logreg done
+rf_shallow done
+    scorer               rule  k v_label  pricing_error   harm      J  mean_h  share_hiding  hiding_cost  plain_minus_best  plain_minus_best_lo  plain_minus_best_hi
+        rf plain_anticipating  7     p95          5.500  6.155 11.655   0.583         0.323        1.100               NaN                  NaN                  NaN
+        rf               best  7     p95          5.500  5.769 11.269   0.019         0.012        0.033             0.386                0.201                0.611
+    logreg plain_anticipating  9     p80         13.689 20.656 34.345   0.524         0.377        0.962               NaN                  NaN                  NaN
+    logreg               best  8     p90         13.867 19.308 33.174   0.015         0.010        0.026             1.171               -0.542                2.903
+rf_shallow plain_anticipating  7     p95          9.678  7.659 17.337   0.757         0.420        1.468               NaN                  NaN                  NaN
+rf_shallow               best  7     p95          9.678  7.381 17.059   0.021         0.013        0.034             0.278                0.126                0.466

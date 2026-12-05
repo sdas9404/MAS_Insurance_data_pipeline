@@ -1,0 +1,38 @@
+{
+  "rf/bonus_malus": {
+    "median_saving_hide3": 11.709986437110842,
+    "p90_saving_hide3": 22.322642339209104,
+    "share_saving_2pct": 0.64,
+    "T1_verdict": "material"
+  },
+  "rf/ladder": {
+    "median_saving_hide3": 0.0,
+    "p90_saving_hide3": 49.99999999999898,
+    "share_saving_2pct": 0.3566666666666667,
+    "T1_verdict": "minor for the median driver"
+  },
+  "logreg/bonus_malus": {
+    "median_saving_hide3": 16.00459617972581,
+    "p90_saving_hide3": 22.23489947899556,
+    "share_saving_2pct": 0.94,
+    "T1_verdict": "material"
+  },
+  "logreg/ladder": {
+    "median_saving_hide3": 49.99999999999898,
+    "p90_saving_hide3": 100.00000000000142,
+    "share_saving_2pct": 0.7166666666666667,
+    "T1_verdict": "material"
+  },
+  "rf_shallow/bonus_malus": {
+    "median_saving_hide3": 6.571075638150887,
+    "p90_saving_hide3": 23.748776819826446,
+    "share_saving_2pct": 0.32,
+    "T1_verdict": "minor for the median driver"
+  },
+  "rf_shallow/ladder": {
+    "median_saving_hide3": 4.547473508864641e-13,
+    "p90_saving_hide3": 50.00000000000426,
+    "share_saving_2pct": 0.45,
+    "T1_verdict": "minor for the median driver"
+  }
+}

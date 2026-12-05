@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="system-ui,sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#191919">Mean gain from hiding, v = 1 (bonus-malus, random forest scorer)</text>
+<rect x="70" y="36" width="10" height="10" rx="2" fill="#257de0"/><text x="85" y="45" fill="#191919">plain threshold</text>
+<rect x="205" y="36" width="10" height="10" rx="2" fill="#f47230"/><text x="220" y="45" fill="#191919">best-(k,v)</text>
+<line x1="70" x2="700" y1="340.0" y2="340.0" stroke="#e6e6e6"/><text x="62" y="344.0" text-anchor="end" fill="#666666">0</text>
+<line x1="70" x2="700" y1="286.0" y2="286.0" stroke="#e6e6e6"/><text x="62" y="290.0" text-anchor="end" fill="#666666">5</text>
+<line x1="70" x2="700" y1="232.0" y2="232.0" stroke="#e6e6e6"/><text x="62" y="236.0" text-anchor="end" fill="#666666">10</text>
+<line x1="70" x2="700" y1="178.0" y2="178.0" stroke="#e6e6e6"/><text x="62" y="182.0" text-anchor="end" fill="#666666">15</text>
+<line x1="70" x2="700" y1="124.0" y2="124.0" stroke="#e6e6e6"/><text x="62" y="128.0" text-anchor="end" fill="#666666">20</text>
+<line x1="70" x2="700" y1="70.0" y2="70.0" stroke="#e6e6e6"/><text x="62" y="74.0" text-anchor="end" fill="#666666">25</text>
+<text x="385.0" y="386" text-anchor="middle" fill="#666666">minimum number of trips k</text>
+<text transform="translate(18,205.0) rotate(-90)" text-anchor="middle" fill="#666666">premium saved (base 500)</text>
+<text x="100.0" y="358" text-anchor="middle" fill="#191919">5</text>
+<text x="214.0" y="358" text-anchor="middle" fill="#191919">6</text>
+<text x="328.0" y="358" text-anchor="middle" fill="#191919">7</text>
+<text x="442.0" y="358" text-anchor="middle" fill="#191919">8</text>
+<text x="556.0" y="358" text-anchor="middle" fill="#191919">9</text>
+<text x="670.0" y="358" text-anchor="middle" fill="#191919">10</text>
+<polyline points="100.0,92.8 214.0,149.0 328.0,199.1 442.0,245.5 556.0,290.7 670.0,340.0" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="100.0" cy="92.8" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 5: 22.89</title></circle>
+<circle cx="214.0" cy="149.0" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 6: 17.68</title></circle>
+<circle cx="328.0" cy="199.1" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 7: 13.05</title></circle>
+<circle cx="442.0" cy="245.5" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 8: 8.75</title></circle>
+<circle cx="556.0" cy="290.7" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 9: 4.56</title></circle>
+<circle cx="670.0" cy="340.0" r="4" fill="#257de0" stroke="#fff" stroke-width="2"><title>plain threshold, 10: 0.00</title></circle>
+<polyline points="100.0,340.0 214.0,340.0 328.0,340.0 442.0,340.0 556.0,340.0 670.0,340.0" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="100.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 5: 0.00</title></circle>
+<circle cx="214.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 6: 0.00</title></circle>
+<circle cx="328.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 7: 0.00</title></circle>
+<circle cx="442.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 8: 0.00</title></circle>
+<circle cx="556.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 9: 0.00</title></circle>
+<circle cx="670.0" cy="340.0" r="4" fill="#f47230" stroke="#fff" stroke-width="2"><title>best-(k,v), 10: 0.00</title></circle>
+</svg>

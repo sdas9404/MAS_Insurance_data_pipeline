@@ -1,0 +1,127 @@
+{
+  "rf/bonus_malus": {
+    "median_saving_hide3": 11.709986437110842,
+    "p90_saving_hide3": 22.322642339209104,
+    "share_saving_2pct": 0.64,
+    "T1_verdict": "material"
+  },
+  "rf/ladder": {
+    "median_saving_hide3": 0.0,
+    "p90_saving_hide3": 49.99999999999898,
+    "share_saving_2pct": 0.3566666666666667,
+    "T1_verdict": "minor for the median driver"
+  },
+  "logreg/bonus_malus": {
+    "median_saving_hide3": 16.00459617972581,
+    "p90_saving_hide3": 22.23489947899556,
+    "share_saving_2pct": 0.94,
+    "T1_verdict": "material"
+  },
+  "logreg/ladder": {
+    "median_saving_hide3": 49.99999999999898,
+    "p90_saving_hide3": 100.00000000000142,
+    "share_saving_2pct": 0.7166666666666667,
+    "T1_verdict": "material"
+  },
+  "rf_shallow/bonus_malus": {
+    "median_saving_hide3": 6.571075638150887,
+    "p90_saving_hide3": 23.748776819826446,
+    "share_saving_2pct": 0.32,
+    "T1_verdict": "minor for the median driver"
+  },
+  "rf_shallow/ladder": {
+    "median_saving_hide3": 4.547473508864641e-13,
+    "p90_saving_hide3": 50.00000000000426,
+    "share_saving_2pct": 0.45,
+    "T1_verdict": "minor for the median driver"
+  }
+}
+        scorer      pricing  hidden  median_score_drop  median_saving  mean_saving  p90_saving  max_saving  share_saving_anything  share_saving_2pct
+0           rf  bonus_malus       1              0.009          4.237        4.561       7.623      12.639                  1.000              0.037
+1           rf  bonus_malus       2              0.017          8.117        8.746      14.667      27.002                  1.000              0.303
+2           rf  bonus_malus       3              0.024         11.710       13.045      22.323      44.869                  1.000              0.640
+3           rf  bonus_malus       4              0.032         15.316       17.682      29.847      65.673                  1.000              0.807
+4           rf  bonus_malus       5              0.041         19.885       22.888      40.062      87.830                  1.000              0.903
+5           rf       ladder       1              0.009          0.000        6.167      50.000      50.000                  0.123              0.123
+6           rf       ladder       2              0.017          0.000       13.000      50.000      50.000                  0.260              0.260
+7           rf       ladder       3              0.024          0.000       18.000      50.000     100.000                  0.357              0.357
+8           rf       ladder       4              0.032          0.000       24.167      50.000     100.000                  0.467              0.467
+9           rf       ladder       5              0.041         50.000       29.000      50.000     100.000                  0.547              0.547
+10      logreg  bonus_malus       1              0.011          5.690        5.923       8.404      15.529                  1.000              0.037
+11      logreg  bonus_malus       2              0.022         10.927       11.221      15.455      26.169                  1.000              0.640
+12      logreg  bonus_malus       3              0.032         16.005       16.472      22.235      37.416                  1.000              0.940
+13      logreg  bonus_malus       4              0.044         21.964       21.953      29.690      52.846                  1.000              0.997
+14      logreg  bonus_malus       5              0.055         27.587       27.910      37.327      61.068                  1.000              1.000
+15      logreg       ladder       1              0.011          0.000       19.167      50.000     100.000                  0.373              0.373
+16      logreg       ladder       2              0.022         50.000       37.500     100.000     150.000                  0.630              0.630
+17      logreg       ladder       3              0.032         50.000       51.833     100.000     200.000                  0.717              0.717
+18      logreg       ladder       4              0.044         50.000       63.667     100.000     200.000                  0.753              0.753
+19      logreg       ladder       5              0.055         50.000       74.667     150.000     200.000                  0.777              0.777
+20  rf_shallow  bonus_malus       1              0.005          2.280        3.512       7.372      12.712                  1.000              0.037
+21  rf_shallow  bonus_malus       2              0.009          4.408        6.718      15.242      28.223                  1.000              0.233
+22  rf_shallow  bonus_malus       3              0.013          6.571       10.106      23.749      45.743                  1.000              0.320
+23  rf_shallow  bonus_malus       4              0.018          8.778       13.911      32.991      65.598                  1.000              0.413
+24  rf_shallow  bonus_malus       5              0.024         12.142       18.156      45.303      76.671                  1.000              0.597
+25  rf_shallow       ladder       1              0.005          0.000       11.833      50.000     100.000                  0.233              0.233
+26  rf_shallow       ladder       2              0.009          0.000       18.333      50.000     150.000                  0.347              0.347
+27  rf_shallow       ladder       3              0.013          0.000       24.000      50.000     150.000                  0.450              0.450
+28  rf_shallow       ladder       4              0.018         25.000       29.000      50.000     150.000                  0.500              0.500
+29  rf_shallow       ladder       5              0.024         50.000       33.667      55.000     150.000                  0.567              0.567
+        scorer      pricing  hidden  median_change  mean_change  mean_abs_change  share_paying_less  share_paying_more  spearman_change_vs_trip_variability
+0           rf  bonus_malus       1          0.329         -0.0            1.645              0.453              0.547                               -0.666
+1           rf  bonus_malus       2          0.688         -0.0            3.173              0.407              0.593                               -0.792
+2           rf  bonus_malus       3          1.335         -0.0            4.936              0.410              0.590                               -0.858
+3           rf  bonus_malus       4          1.928         -0.0            6.896              0.387              0.613                               -0.897
+4           rf  bonus_malus       5          2.990         -0.0            9.272              0.370              0.630                               -0.928
+5           rf       ladder       1          0.000          0.0            1.667              0.017              0.017                               -0.014
+6           rf       ladder       2          0.000          0.0            3.333              0.033              0.033                               -0.126
+7           rf       ladder       3          0.000          0.0            4.333              0.043              0.043                               -0.228
+8           rf       ladder       4          0.000          0.0            6.333              0.063              0.063                               -0.228
+9           rf       ladder       5          0.000          0.0            8.333              0.083              0.083                               -0.303
+10      logreg  bonus_malus       1          0.234         -0.0            1.549              0.450              0.550                               -0.746
+11      logreg  bonus_malus       2          0.295         -0.0            2.576              0.453              0.547                               -0.864
+12      logreg  bonus_malus       3          0.469         -0.0            3.654              0.473              0.527                               -0.924
+13      logreg  bonus_malus       4         -0.011         -0.0            4.856              0.500              0.500                               -0.945
+14      logreg  bonus_malus       5          0.324          0.0            6.150              0.490              0.510                               -0.955
+15      logreg       ladder       1          0.000          0.0            7.333              0.073              0.073                               -0.361
+16      logreg       ladder       2          0.000          0.0           10.333              0.097              0.103                               -0.473
+17      logreg       ladder       3          0.000          0.0           12.333              0.117              0.123                               -0.554
+18      logreg       ladder       4          0.000          0.0           15.667              0.133              0.157                               -0.627
+19      logreg       ladder       5          0.000          0.0           21.000              0.180              0.193                               -0.666
+20  rf_shallow  bonus_malus       1          1.237          0.0            2.352              0.393              0.607                               -0.832
+21  rf_shallow  bonus_malus       2          2.318          0.0            4.504              0.327              0.673                               -0.893
+22  rf_shallow  bonus_malus       3          3.546          0.0            7.046              0.317              0.683                               -0.937
+23  rf_shallow  bonus_malus       4          5.150          0.0            9.924              0.317              0.683                               -0.966
+24  rf_shallow  bonus_malus       5          6.034          0.0           12.920              0.323              0.677                               -0.978
+25  rf_shallow       ladder       1          0.000          0.0            5.000              0.050              0.050                               -0.177
+26  rf_shallow       ladder       2          0.000          0.0            6.667              0.060              0.067                               -0.250
+27  rf_shallow       ladder       3          0.000          0.0            7.667              0.067              0.077                               -0.262
+28  rf_shallow       ladder       4          0.000          0.0           11.000              0.100              0.110                               -0.301
+29  rf_shallow       ladder       5          0.000          0.0           14.000              0.127              0.140                               -0.307
+           measure  split_half  reliability_10_trips
+0              ttc       0.039                 0.076
+1          headway       0.130                 0.231
+2            harsh       0.249                 0.399
+3         speeding       0.992                 0.996
+4        composite       0.227                 0.370
+5  label_agreement       0.586                   NaN
+dropped_worst                                           0      1      2      3
+scorer     split        target                                                
+logreg     first7_last3 composite                   0.119  0.103  0.088  0.078
+                        composite_without_speeding -0.042 -0.050 -0.055 -0.051
+                        speeding                    0.380  0.356  0.326  0.289
+           random_7_3   composite                   0.160  0.152  0.142  0.128
+                        composite_without_speeding  0.002  0.004  0.005  0.005
+                        speeding                    0.406  0.383  0.352  0.315
+rf         first7_last3 composite                   0.269  0.271  0.276  0.283
+                        composite_without_speeding -0.016 -0.014 -0.007  0.002
+                        speeding                    0.710  0.709  0.707  0.703
+           random_7_3   composite                   0.311  0.310  0.310  0.309
+                        composite_without_speeding  0.033  0.031  0.032  0.033
+                        speeding                    0.711  0.711  0.709  0.705
+rf_shallow first7_last3 composite                   0.290  0.279  0.279  0.286
+                        composite_without_speeding  0.006 -0.005 -0.001  0.011
+                        speeding                    0.710  0.708  0.701  0.690
+           random_7_3   composite                   0.299  0.294  0.293  0.291
+                        composite_without_speeding  0.020  0.015  0.015  0.016
+                        speeding                    0.711  0.710  0.707  0.698

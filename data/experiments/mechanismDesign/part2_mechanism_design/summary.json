@@ -1,0 +1,88 @@
+{
+  "submissions_priced": 238256640,
+  "best_rule_max_gain": 4.984599399904255e-10,
+  "T2_verdict": "passes",
+  "plain_shortcut_max_error": 1.7621459846850485e-12,
+  "plain_rule_cells_with_gain": 203,
+  "plain_rule_cells": 216,
+  "plain_rule_strict_cells": [
+    {
+      "scorer": "rf",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "rf",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "rf",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "one"
+    },
+    {
+      "scorer": "rf",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "one"
+    },
+    {
+      "scorer": "logreg",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "logreg",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "logreg",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "one"
+    },
+    {
+      "scorer": "logreg",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "one"
+    },
+    {
+      "scorer": "rf_shallow",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "p95"
+    },
+    {
+      "scorer": "rf_shallow",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "rf_shallow",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "p100"
+    },
+    {
+      "scorer": "rf_shallow",
+      "pricing": "bonus_malus",
+      "k": 10,
+      "v_label": "one"
+    },
+    {
+      "scorer": "rf_shallow",
+      "pricing": "ladder",
+      "k": 10,
+      "v_label": "one"
+    }
+  ]
+}
